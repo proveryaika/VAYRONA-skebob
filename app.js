@@ -8,14 +8,14 @@
   let isRegister = true, toastTimer;
 
   const tracks={
-    rise:{title:'RISE',video:'Cs85gCoCaBA'},
-    faith:{title:'FAITH',video:'A0iJkPbU7yA'},
-    'bring-back':{title:'Bring Back',video:'LmWOUIxFq6o'},
-    'future-notes':{title:'Future Notes',video:'iC3xMSB5coE'}
+    '8milya':{title:'8 миля',video:'N9ZjkSrsZRA'},
+    dyrki:{title:'дырки в штанах',video:'3KVuiRBk5RI'},
+    'ty-che-obidelas':{title:'ты че обиделась',video:'GaGOwFAlwkU'},
+    dinastiya:{title:'ДИНАСТИЯ',video:'J7NFL-eOxiQ'}
   };
   function playTrack(id){
     const track=tracks[id];if(!track)return;
-    $('nowPlayingTitle').textContent=track.title+' — MADKID';
+    $('nowPlayingTitle').textContent=track.title+' — madk1d';
     $('youtubeFrame').src='https://www.youtube-nocookie.com/embed/'+track.video+'?autoplay=1&rel=0';
     $('musicModal').classList.remove('hidden');
     document.body.classList.add('player-open');
