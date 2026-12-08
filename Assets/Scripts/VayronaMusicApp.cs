@@ -202,13 +202,30 @@ namespace VayronaMusic
         IEnumerator AuthRequest(bool register, string username, string password)
         {
             SetStatus("Подключаемся…");
-            string url = VayronaConfig.SupabaseUrl + (register ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password");
-            string body = "{\"email\":\"" + Escape(AliasEmail(username)) + "\",\"password\":\"" + Escape(password) + "\"" +
-                (register ? ",\"data\":{\"username\":\"" + Escape(username) + "\"}" : "") + "}";
+            if (register)
+            {
+                string registerBody = "{\\"username\\":\\"" + Escape(username) + "\\",\\"password\\":\\"" + Escape(password) + "\\"}";
+                using (var create = new UnityWebRequest(VayronaConfig.SupabaseUrl + "/functions/v1/username-register", "POST"))
+                {
+                    create.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(registerBody));
+                    create.downloadHandler = new DownloadHandlerBuffer();
+                    create.SetRequestHeader("Content-Type", "application/json");
+                    create.SetRequestHeader("apikey", VayronaConfig.SupabasePublishableKey);
+                    yield return create.SendWebRequest();
+                    if (create.result != UnityWebRequest.Result.Success)
+                    {
+                        SetStatus(FriendlyError(create.downloadHandler.text));
+                        yield break;
+                    }
+                }
+            }
+
+            // Username is mapped internally to a synthetic Auth identity; no email is requested from the listener.
+            string url = VayronaConfig.SupabaseUrl + "/auth/v1/token?grant_type=password";
+            string body = "{\\"email\\":\\"" + Escape(AliasEmail(username)) + "\\",\\"password\\":\\"" + Escape(password) + "\\"}";
             using (var req = new UnityWebRequest(url, "POST"))
             {
-                byte[] bytes = Encoding.UTF8.GetBytes(body);
-                req.uploadHandler = new UploadHandlerRaw(bytes);
+                req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
                 req.downloadHandler = new DownloadHandlerBuffer();
                 req.SetRequestHeader("Content-Type", "application/json");
                 req.SetRequestHeader("apikey", VayronaConfig.SupabasePublishableKey);
@@ -221,12 +238,12 @@ namespace VayronaMusic
                 AuthSession session = JsonUtility.FromJson<AuthSession>(req.downloadHandler.text);
                 if (session == null || string.IsNullOrEmpty(session.access_token) || session.user == null)
                 {
-                    SetStatus("Supabase не вернул сессию. Проверь, что Confirm email выключен.");
+                    SetStatus("Не удалось получить сессию. Попробуй ещё раз.");
                     yield break;
                 }
                 SaveSession(session, username);
-                yield return SaveProfile(session, username);
                 activeUsername = username;
+                isRegister = false;
                 ShowHome();
             }
         }
@@ -293,7 +310,7 @@ namespace VayronaMusic
 
         string FriendlyError(string raw)
         {
-            if (raw.Contains("already registered") || raw.Contains("already been registered")) return "Это имя уже занято.";
+            if (raw.Contains("already registered") || raw.Contains("already been registered") || raw.Contains("Username is already taken")) return "Это имя уже занято.";
             if (raw.Contains("Invalid login credentials")) return "Неверное имя или пароль.";
             if (raw.Contains("Password should be")) return "Пароль слишком короткий.";
             if (raw.Contains("email")) return "Не удалось создать аккаунт. Проверь настройки Auth в Supabase.";
