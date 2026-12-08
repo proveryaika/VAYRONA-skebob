@@ -317,53 +317,262 @@ namespace VayronaMusic
             return "Не удалось выполнить запрос. Проверь интернет и настройки Supabase.";
         }
 
+        Color BgColor = new Color(0.045f, 0.035f, 0.065f);
+        Color SurfaceColor = new Color(0.105f, 0.085f, 0.145f);
+        Color AccentColor = new Color(0.62f, 0.32f, 0.96f);
+        Color MutedColor = new Color(0.68f, 0.64f, 0.75f);
+
+        void FullBackground()
+        {
+            var bg = Panel(canvas.transform, "Background", BgColor, Vector2.zero);
+            var rt = bg.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+        }
+
+        RectTransform Anchored(Transform parent, string name, Vector2 min, Vector2 max, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = min; rt.anchorMax = max;
+            rt.offsetMin = offsetMin; rt.offsetMax = offsetMax;
+            return rt;
+        }
+
+        Text PlaceText(Transform parent, string value, int size, Color color, Vector2 min, Vector2 max, TextAnchor align = TextAnchor.MiddleLeft)
+        {
+            var t = AddText(parent, value, size, color, align);
+            t.rectTransform.anchorMin = min; t.rectTransform.anchorMax = max;
+            t.rectTransform.offsetMin = new Vector2(8, 0); t.rectTransform.offsetMax = new Vector2(-8, 0);
+            t.fontStyle = FontStyle.Normal;
+            return t;
+        }
+
+        void BuildBottomNav(string current)
+        {
+            var bar = Panel(canvas.transform, "BottomNavigation", new Color(0.075f, 0.06f, 0.105f), Vector2.zero);
+            var rt = bar.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0, 0); rt.anchorMax = new Vector2(1, 0.105f);
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            var layout = bar.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(12, 12, 12, 8);
+            layout.spacing = 4; layout.childControlWidth = true; layout.childControlHeight = true;
+            layout.childForceExpandWidth = true; layout.childForceExpandHeight = true;
+            NavItem(bar.transform, "⌂\nГлавная", current == "Главная", ShowHome);
+            NavItem(bar.transform, "⌕\nПоиск", current == "Поиск", () => ShowSection("Поиск"));
+            NavItem(bar.transform, "♡\nКоллекция", current == "Коллекция", () => ShowSection("Коллекция"));
+            NavItem(bar.transform, "◉\nПрофиль", current == "Профиль", ShowProfile);
+        }
+
+        void NavItem(Transform parent, string label, bool selected, Action action)
+        {
+            var go = new GameObject("Nav_" + label, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<Image>().color = Color.clear;
+            var t = AddText(go.transform, label, 23, selected ? new Color(0.82f, 0.59f, 1f) : MutedColor, TextAnchor.MiddleCenter);
+            t.rectTransform.anchorMin = Vector2.zero; t.rectTransform.anchorMax = Vector2.one;
+            t.rectTransform.offsetMin = Vector2.zero; t.rectTransform.offsetMax = Vector2.zero;
+            go.GetComponent<Button>().onClick.AddListener(() => action());
+        }
+
+        Transform CreateScrollContent(out ScrollRect scroll)
+        {
+            var viewport = Panel(canvas.transform, "FeedViewport", Color.clear, Vector2.zero);
+            var vrt = viewport.GetComponent<RectTransform>();
+            vrt.anchorMin = new Vector2(0, 0.105f); vrt.anchorMax = new Vector2(1, 0.82f);
+            vrt.offsetMin = new Vector2(0, 0); vrt.offsetMax = new Vector2(0, 0);
+            var mask = viewport.AddComponent<Mask>(); mask.showMaskGraphic = false;
+            scroll = viewport.AddComponent<ScrollRect>();
+            scroll.horizontal = false; scroll.vertical = true; scroll.movementType = ScrollRect.MovementType.Clamped;
+
+            var contentGo = new GameObject("FeedContent", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            contentGo.transform.SetParent(viewport.transform, false);
+            var crt = contentGo.GetComponent<RectTransform>();
+            crt.anchorMin = new Vector2(0, 1); crt.anchorMax = new Vector2(1, 1);
+            crt.pivot = new Vector2(0.5f, 1); crt.anchoredPosition = Vector2.zero; crt.sizeDelta = Vector2.zero;
+            var v = contentGo.GetComponent<VerticalLayoutGroup>();
+            v.padding = new RectOffset(34, 34, 20, 42); v.spacing = 26;
+            v.childControlWidth = true; v.childControlHeight = false;
+            v.childForceExpandWidth = true; v.childForceExpandHeight = false;
+            contentGo.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll.content = crt; scroll.viewport = vrt;
+            return contentGo.transform;
+        }
+
+        void AddFeedHeading(Transform parent, string title, string subtitle = "")
+        {
+            var titleGo = new GameObject("SectionHeading", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(LayoutElement));
+            titleGo.transform.SetParent(parent, false);
+            titleGo.GetComponent<LayoutElement>().preferredHeight = string.IsNullOrEmpty(subtitle) ? 62 : 94;
+            var v = titleGo.GetComponent<VerticalLayoutGroup>();
+            v.spacing = 0; v.childControlWidth = true; v.childControlHeight = false;
+            v.childForceExpandWidth = true; v.childForceExpandHeight = false;
+            var a = AddText(titleGo.transform, title, 38, Color.white);
+            a.fontStyle = FontStyle.Bold;
+            if (!string.IsNullOrEmpty(subtitle))
+                AddText(titleGo.transform, subtitle, 23, MutedColor);
+        }
+
+        void AddHero(Transform parent)
+        {
+            var hero = Panel(parent, "HeroFeature", new Color(0.24f, 0.105f, 0.39f), new Vector2(0, 330));
+            var le = hero.AddComponent<LayoutElement>(); le.preferredHeight = 330; le.minHeight = 330;
+            var rt = hero.GetComponent<RectTransform>(); rt.sizeDelta = new Vector2(0, 330);
+            var overlay = Panel(hero.transform, "HeroGlow", new Color(0.39f, 0.18f, 0.62f), Vector2.zero);
+            var ort = overlay.GetComponent<RectTransform>();
+            ort.anchorMin = new Vector2(0.68f, 0); ort.anchorMax = Vector2.one;
+            ort.offsetMin = Vector2.zero; ort.offsetMax = Vector2.zero;
+            PlaceText(hero.transform, "VAYRONA\nSELECTION", 23, new Color(0.89f, 0.75f, 1f),
+                new Vector2(0.06f, 0.60f), new Vector2(0.72f, 0.92f));
+            var heading = PlaceText(hero.transform, "Твоя музыка.\nТвои правила.", 39, Color.white,
+                new Vector2(0.05f, 0.19f), new Vector2(0.88f, 0.66f));
+            heading.fontStyle = FontStyle.Bold;
+            PlaceText(hero.transform, "Персональное пространство VAYRONA", 19, new Color(0.88f, 0.82f, 0.94f),
+                new Vector2(0.06f, 0.04f), new Vector2(0.95f, 0.20f));
+        }
+
+        void AddChipRow(Transform parent)
+        {
+            var row = new GameObject("QuickFilters", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            row.transform.SetParent(parent, false);
+            row.GetComponent<LayoutElement>().preferredHeight = 66;
+            var h = row.GetComponent<HorizontalLayoutGroup>();
+            h.spacing = 12; h.childControlWidth = false; h.childControlHeight = true;
+            h.childForceExpandWidth = false; h.childForceExpandHeight = true;
+            string[] labels = { "Для тебя", "Новинки", "Настроение", "Жанры" };
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var chip = Panel(row.transform, "Chip", i == 0 ? AccentColor : SurfaceColor, new Vector2(0, 58));
+                chip.AddComponent<LayoutElement>().preferredWidth = i == 2 ? 210 : 160;
+                chip.GetComponent<LayoutElement>().preferredHeight = 58;
+                var text = AddText(chip.transform, labels[i], 22, Color.white, TextAnchor.MiddleCenter);
+                text.rectTransform.anchorMin = Vector2.zero; text.rectTransform.anchorMax = Vector2.one;
+                text.rectTransform.offsetMin = Vector2.zero; text.rectTransform.offsetMax = Vector2.zero;
+            }
+        }
+
+        void AddCoverRow(Transform parent, string title, string subtitle, string[] names, Color[] colors)
+        {
+            AddFeedHeading(parent, title, subtitle);
+            var row = new GameObject("CoverRow", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            row.transform.SetParent(parent, false);
+            row.GetComponent<LayoutElement>().preferredHeight = 300;
+            var h = row.GetComponent<HorizontalLayoutGroup>();
+            h.spacing = 18; h.childControlWidth = false; h.childControlHeight = true;
+            h.childForceExpandWidth = false; h.childForceExpandHeight = true;
+            for (int i = 0; i < names.Length; i++)
+            {
+                var card = Panel(row.transform, "MusicCard", colors[i % colors.Length], new Vector2(260, 290));
+                var le = card.AddComponent<LayoutElement>(); le.preferredWidth = 260; le.preferredHeight = 290;
+                var cr = card.GetComponent<RectTransform>(); cr.sizeDelta = new Vector2(260, 290);
+                var art = Panel(card.transform, "Artwork", new Color(colors[i % colors.Length].r * 0.72f, colors[i % colors.Length].g * 0.72f, colors[i % colors.Length].b * 0.72f), Vector2.zero);
+                var ar = art.GetComponent<RectTransform>();
+                ar.anchorMin = new Vector2(0.12f, 0.31f); ar.anchorMax = new Vector2(0.88f, 0.92f);
+                ar.offsetMin = Vector2.zero; ar.offsetMax = Vector2.zero;
+                PlaceText(art.transform, "V", 76, new Color(1f, 1f, 1f, 0.86f), Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
+                var label = PlaceText(card.transform, names[i], 23, Color.white, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.29f));
+                label.fontStyle = FontStyle.Bold;
+                PlaceText(card.transform, "Скоро появится", 17, new Color(0.88f, 0.84f, 0.92f),
+                    new Vector2(0.05f, 0.01f), new Vector2(0.95f, 0.12f));
+            }
+        }
+
         void ShowHome()
         {
             ClearCanvas();
-            var bg = Panel(canvas.transform, "Background", new Color(0.055f, 0.045f, 0.075f), Vector2.zero);
-            var br = bg.GetComponent<RectTransform>();
-            br.anchorMin = Vector2.zero; br.anchorMax = Vector2.one; br.offsetMin = Vector2.zero; br.offsetMax = Vector2.zero;
-            var col = CreateColumn();
-            AddText(col, "◈  VAYRONA MUSIC", 52, new Color(0.78f, 0.55f, 1f)).fontStyle = FontStyle.Bold;
-            AddText(col, "Привет, " + activeUsername + "!", 42, Color.white);
-            AddText(col, "Твоя музыкальная атмосфера", 28, new Color(0.72f, 0.68f, 0.78f));
-            AddGap(col, 18);
-            AddText(col, "ТВОЯ МУЗЫКА", 23, new Color(0.78f, 0.55f, 1f));
-            AddText(col, "Здесь появятся твои рекомендации", 31, Color.white);
-            AddText(col, "Пока каталог пуст. Мы добавим музыку позже.", 24, new Color(0.68f, 0.63f, 0.73f));
-            AddGap(col, 20);
-            AddButton(col, "⌕   Поиск", () => ShowSection("Поиск"));
-            AddButton(col, "♡   Моя коллекция", () => ShowSection("Моя коллекция"), false);
-            AddButton(col, "♛   Подписка", () => ShowSection("Подписка"), false);
-            AddButton(col, "Профиль и выход", ShowProfile, false);
-            AddGap(col, 30);
-            AddText(col, "Главная     Поиск     Коллекция     Подписка", 25, new Color(0.78f, 0.55f, 1f), TextAnchor.MiddleCenter);
+            FullBackground();
+            var top = Panel(canvas.transform, "TopBar", BgColor, Vector2.zero);
+            var tr = top.GetComponent<RectTransform>();
+            tr.anchorMin = new Vector2(0, 0.82f); tr.anchorMax = Vector2.one;
+            tr.offsetMin = new Vector2(30, 0); tr.offsetMax = new Vector2(-30, -10);
+            PlaceText(top.transform, "◈  VAYRONA", 32, new Color(0.82f, 0.58f, 1f),
+                new Vector2(0, 0.53f), new Vector2(0.72f, 0.95f)).fontStyle = FontStyle.Bold;
+            PlaceText(top.transform, "Привет, " + activeUsername, 27, Color.white,
+                new Vector2(0, 0.10f), new Vector2(0.75f, 0.56f));
+            var avatar = Panel(top.transform, "Avatar", AccentColor, new Vector2(90, 90));
+            var av = avatar.GetComponent<RectTransform>();
+            av.anchorMin = new Vector2(0.82f, 0.34f); av.anchorMax = new Vector2(0.98f, 0.82f);
+            av.offsetMin = Vector2.zero; av.offsetMax = Vector2.zero;
+            PlaceText(avatar.transform, "V", 34, Color.white, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
+            var content = CreateScrollContent(out ScrollRect scroll);
+            AddHero(content);
+            AddChipRow(content);
+            AddCoverRow(content, "Подборка VAYRONA", "Музыкальное пространство ждёт своих первых треков",
+                new string[] { "Твой микс", "На повторе", "Открытия", "Новое звучание" },
+                new Color[] { new Color(0.35f, 0.17f, 0.56f), new Color(0.18f, 0.30f, 0.43f), new Color(0.48f, 0.22f, 0.38f), new Color(0.25f, 0.39f, 0.36f) });
+            AddCoverRow(content, "Настроение", "Выбирай атмосферу",
+                new string[] { "Спокойствие", "Энергия", "Фокус", "Вечер" },
+                new Color[] { new Color(0.22f, 0.34f, 0.48f), new Color(0.53f, 0.22f, 0.25f), new Color(0.28f, 0.28f, 0.48f), new Color(0.40f, 0.25f, 0.48f) });
+            AddBottomSpacer(content);
+            BuildBottomNav("Главная");
+        }
+
+        void AddBottomSpacer(Transform parent)
+        {
+            var go = new GameObject("BottomSpace", typeof(RectTransform), typeof(LayoutElement));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<LayoutElement>().preferredHeight = 30;
         }
 
         void ShowSection(string section)
         {
             ClearCanvas();
-            var bg = Panel(canvas.transform, "Background", new Color(0.055f, 0.045f, 0.075f), Vector2.zero);
-            var br = bg.GetComponent<RectTransform>();
-            br.anchorMin = Vector2.zero; br.anchorMax = Vector2.one; br.offsetMin = Vector2.zero; br.offsetMax = Vector2.zero;
-            var col = CreateColumn();
-            AddText(col, "◈  VAYRONA MUSIC", 48, new Color(0.78f, 0.55f, 1f)).fontStyle = FontStyle.Bold;
-            AddText(col, section, 42, Color.white);
-            AddText(col, "Раздел пока пуст — музыка появится на следующем этапе.", 28, new Color(0.72f, 0.68f, 0.78f));
-            AddButton(col, "← На главную", ShowHome);
+            FullBackground();
+            var top = Panel(canvas.transform, "TopBar", BgColor, Vector2.zero);
+            var tr = top.GetComponent<RectTransform>();
+            tr.anchorMin = new Vector2(0, 0.82f); tr.anchorMax = Vector2.one;
+            tr.offsetMin = new Vector2(34, 0); tr.offsetMax = new Vector2(-34, -12);
+            PlaceText(top.transform, "◈  VAYRONA", 30, new Color(0.82f, 0.58f, 1f),
+                new Vector2(0, 0.58f), new Vector2(1, 0.98f)).fontStyle = FontStyle.Bold;
+            PlaceText(top.transform, section, 39, Color.white,
+                new Vector2(0, 0.08f), new Vector2(1, 0.64f)).fontStyle = FontStyle.Bold;
+            var content = CreateScrollContent(out ScrollRect scroll);
+            if (section == "Поиск")
+            {
+                var searchBox = Panel(content, "SearchBox", SurfaceColor, new Vector2(0, 100));
+                searchBox.AddComponent<LayoutElement>().preferredHeight = 100;
+                PlaceText(searchBox.transform, "⌕   Поиск артистов, альбомов и треков", 25, MutedColor,
+                    new Vector2(0.04f, 0), new Vector2(0.96f, 1));
+                AddFeedHeading(content, "Популярные направления", "Выбирай, что хочется услышать");
+                AddCoverRow(content, "Жанры", "", new string[] { "Поп", "Хип-хоп", "Электроника", "Рок" },
+                    new Color[] { new Color(0.43f, 0.20f, 0.48f), new Color(0.24f, 0.27f, 0.48f), new Color(0.20f, 0.39f, 0.43f), new Color(0.46f, 0.25f, 0.25f) });
+            }
+            else
+            {
+                AddFeedHeading(content, section == "Коллекция" ? "Твоя коллекция" : "Твоя музыка рядом",
+                    "Здесь будут храниться любимые треки и подборки");
+                AddHero(content);
+                AddFeedHeading(content, "Пока здесь пусто", "Когда появится каталог, ты сможешь сохранять музыку в один тап.");
+            }
+            AddBottomSpacer(content);
+            BuildBottomNav(section == "Коллекция" ? "Коллекция" : "Поиск");
         }
 
         void ShowProfile()
         {
             ClearCanvas();
-            var bg = Panel(canvas.transform, "Background", new Color(0.055f, 0.045f, 0.075f), Vector2.zero);
-            var br = bg.GetComponent<RectTransform>();
-            br.anchorMin = Vector2.zero; br.anchorMax = Vector2.one; br.offsetMin = Vector2.zero; br.offsetMax = Vector2.zero;
-            var col = CreateColumn();
-            AddText(col, "Профиль", 48, Color.white);
-            AddText(col, "Имя пользователя: " + activeUsername, 30, new Color(0.78f, 0.72f, 0.85f));
-            AddButton(col, "Выйти из аккаунта", SignOut, false);
-            AddButton(col, "← На главную", ShowHome);
+            FullBackground();
+            var top = Panel(canvas.transform, "TopBar", BgColor, Vector2.zero);
+            var tr = top.GetComponent<RectTransform>();
+            tr.anchorMin = new Vector2(0, 0.82f); tr.anchorMax = Vector2.one;
+            tr.offsetMin = new Vector2(34, 0); tr.offsetMax = new Vector2(-34, -12);
+            PlaceText(top.transform, "◈  VAYRONA", 30, new Color(0.82f, 0.58f, 1f),
+                new Vector2(0, 0.58f), new Vector2(1, 0.98f)).fontStyle = FontStyle.Bold;
+            PlaceText(top.transform, "Профиль", 42, Color.white,
+                new Vector2(0, 0.08f), new Vector2(1, 0.64f)).fontStyle = FontStyle.Bold;
+            var content = CreateScrollContent(out ScrollRect scroll);
+            var avatar = Panel(content, "ProfileAvatar", AccentColor, new Vector2(180, 180));
+            avatar.AddComponent<LayoutElement>().preferredHeight = 180;
+            PlaceText(avatar.transform, "V", 76, Color.white, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
+            AddFeedHeading(content, activeUsername, "Твой аккаунт VAYRONA MUSIC");
+            var details = Panel(content, "AccountDetails", SurfaceColor, new Vector2(0, 120));
+            details.AddComponent<LayoutElement>().preferredHeight = 120;
+            PlaceText(details.transform, "Имя пользователя     " + activeUsername, 25, Color.white,
+                new Vector2(0.04f, 0), new Vector2(0.96f, 1));
+            var exit = AddButton(content, "Выйти из аккаунта", SignOut, false);
+            exit.GetComponent<LayoutElement>().preferredHeight = 94;
+            BuildBottomNav("Профиль");
         }
 
         void SignOut()
