@@ -667,3 +667,8 @@ input[type="range"]{accent-color:#bd96f4;cursor:pointer}
 .track-report:hover,.chat-report-user:hover{color:#ffb1ba;border-color:#e66a7a55}
 .chat-report-user{align-self:flex-start;padding:3px 0;border:0;background:transparent;color:#9e95a9;font-size:9px;text-decoration:underline}
 @media(min-width:761px){.owner-admin-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.owner-admin-nav button:last-child{grid-column:auto}.admin-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-track-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center}.admin-track-row .admin-record-actions{grid-column:1/-1}.admin-user-row{grid-template-columns:1fr 1.2fr}.admin-user-row .admin-user-heading,.admin-user-row .admin-record-status{grid-column:1/-1}.admin-user-row .admin-record-actions{grid-column:1/-1}}
+
+.track-report{display:grid;place-items:center;flex:none;width:28px;height:28px;border:1px solid #ffffff12;border-radius:50%;background:#ffffff08;color:#a69caf;cursor:pointer}
+.track-report svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.track-report:hover,.chat-report-user:hover{color:#ffb1ba;border-color:#e66a7a55}
+@media(max-width:420px){.track-card{gap:7px}.track-report{width:26px;height:26px}.track-play{width:30px;height:30px}}
