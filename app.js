@@ -91,7 +91,7 @@
     if(message.length>500){toast('Максимум 500 символов.');return}
     $('chatSend').disabled=true;
     const {error}=await client.from('chat_messages').insert({user_id:currentUser.id,username:$('sideUsername').textContent,message});
-    if(error){console.error(error);$('chatSend').disabled=false;toast(error.message?.includes('10 секунд')?'Подожди 10 секунд между сообщениями.':'Не удалось отправить сообщение. '+(error.message||''));return}
+    if(error){console.error(error);if(error.message?.includes('10 секунд')){chatCooldownUntil=Date.now()+10000;updateChatCooldown();toast('Подожди 10 секунд между сообщениями.')}else{$('chatSend').disabled=false;toast('Не удалось отправить сообщение. '+(error.message||''))}return}
     $('chatInput').value='';chatCooldownUntil=Date.now()+10000;updateChatCooldown();await loadChat()
   }
   client.channel('vayrona-global-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},()=>{if(currentUser?.id)loadChat()}).subscribe();
