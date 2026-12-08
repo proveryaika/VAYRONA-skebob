@@ -135,3 +135,7 @@ body{background:#111116}
  .full-cover{width:min(70vw,300px);height:min(70vw,300px);margin-bottom:27px}
  .full-player-content h2{font-size:22px}
 }
+
+/* Player appears only after the first track is selected. */
+.player-bar{display:none}
+.player-bar.is-visible{display:grid}
