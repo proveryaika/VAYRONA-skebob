@@ -472,3 +472,47 @@ input[type="range"]{accent-color:#bd96f4;cursor:pointer}
  .track-card:hover,.wave-button:hover,.primary-btn:hover{transform:none}
  .nav-link:hover,.mobile-link:hover{background:transparent}
 }
+
+
+/* Public verification marks */
+.user-marks{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-left:5px}
+.vayrona-verified{
+ width:17px;height:17px;display:inline-grid;place-items:center;flex:none;border-radius:50%;
+ color:#fff;font:900 11px/1 Arial,sans-serif;box-shadow:0 1px 5px #0005
+}
+.vayrona-verified.blue{background:#3198f5}
+.vayrona-verified.gold{background:linear-gradient(145deg,#ffe28a,#c58a24);color:#392609}
+.vayrona-verified.red{background:linear-gradient(145deg,#ff8585,#c72d42)}
+.vayrona-fake{
+ display:inline-flex;align-items:center;justify-content:center;min-height:17px;padding:1px 5px;
+ border:1px solid #ff647b80;border-radius:5px;background:#d52c481e;color:#ff8798;
+ font:900 8px/1 Manrope,sans-serif;letter-spacing:.7px
+}
+.profile-marks{margin:5px 0 0 0;min-height:18px}
+.chat-message-meta{flex-wrap:wrap}
+.chat-message-meta .user-marks{gap:4px;margin-left:-6px}
+.verification-tools{
+ margin-top:18px;padding:18px;border:1px solid #c09af333;border-radius:16px;
+ background:linear-gradient(145deg,#211a2d,#17131e)
+}
+.verification-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.verification-heading h3{margin:2px 0 0;font-size:16px;color:#f1e9fa}
+.secondary-admin-btn{
+ width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:9px;
+ border:1px solid #bd96f45c;border-radius:11px;background:#a879f51b;color:#e3d1ff;
+ font-size:12px;font-weight:800;cursor:pointer;transition:background .18s,border-color .18s,transform .18s
+}
+.secondary-admin-btn:hover{background:#a879f52c;border-color:#d0adff}
+.secondary-admin-btn span{font-size:17px}
+.badge-form{margin-top:15px;padding-top:14px;border-top:1px solid #ffffff12}
+.badge-form label:not(.fake-check){display:block;margin:13px 0 7px;color:#c9bfd4;font-size:11px;font-weight:800}
+.badge-form input:not([type="checkbox"]),.badge-form select{
+ width:100%;min-height:45px;padding:0 12px;border:1px solid #ffffff1c;border-radius:10px;
+ background:#100e16;color:#f7f1ff;font:500 12px Manrope,sans-serif;outline:none
+}
+.badge-form input:focus,.badge-form select:focus{border-color:#bd96f477;box-shadow:0 0 0 3px #a879f51a}
+.fake-check{display:flex;align-items:center;gap:9px;margin:15px 0;color:#ddd3e8;font-size:12px;cursor:pointer}
+.fake-check input{width:17px;height:17px;accent-color:#e05a72}
+.fake-check b{color:#ff8798;letter-spacing:.7px}
+.badge-form .primary-btn{width:100%;margin-top:8px}
+#badgeMessage{min-height:16px}
