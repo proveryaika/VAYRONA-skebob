@@ -35,3 +35,25 @@ body{background:#111116}
 @media(max-width:1100px){.editorial-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.player-bar{grid-template-columns:minmax(140px,1fr) 120px minmax(120px,1fr);gap:15px}.player-volume{display:none}}
 @media(max-width:760px){.app-shell{display:block}.sidebar{display:none}.main-area{padding-bottom:125px}.topbar{height:57px;padding:0 14px}.topbar-left .history-button{display:none}.topbar-left .crumb{display:none}.top-search{width:38px;height:36px;justify-content:center;padding:0;border-radius:50%}.top-search span,.top-search kbd{display:none}.top-search svg{width:18px;height:18px}.topbar-actions{gap:9px}.profile-pill{padding:3px}.profile-pill>span:nth-child(2),.profile-pill>svg{display:none}.content{padding:24px 16px 25px}.home-greeting{align-items:flex-start;margin-bottom:17px}.home-greeting h1{font-size:25px}.home-greeting .muted{font-size:10px}.greeting-date{display:none}.featured-banner{min-height:226px;padding:22px 18px;margin-bottom:28px}.featured-copy{max-width:72%}.featured-copy h2{font-size:30px}.featured-copy p{font-size:9px}.feature-visual{left:49%;opacity:.72}.feature-disc{width:150px;height:150px}.disc-core{width:49px;height:49px;font-size:20px}.visual-word{display:none}.feature-button{font-size:9px;padding:10px 11px}.quick-grid{grid-template-columns:1fr;gap:7px}.quick-card{padding:8px}.quick-art{width:45px;height:45px}.quick-copy b{font-size:10px}.section-spaced{margin-top:28px}.section-heading h2{font-size:17px}.subtle-link{font-size:9px}.mood-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mood-grid-rich .mood-card{min-height:105px}.editorial-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 11px}.editorial-cover{padding:10px}.editorial-cover strong{font-size:22px}.editorial-card>b{font-size:9px}.editorial-card>small{font-size:8px}.catalog-note{margin-top:27px}.player-bar{height:58px;inset:auto 0 58px;display:flex;justify-content:space-between;padding:0 14px;gap:8px}.player-cover{width:36px;height:36px}.player-track{flex:1;min-width:0}.player-track b{font-size:8px}.player-track small{font-size:7px}.player-controls{gap:9px}.player-controls button:not(.player-play){display:none}.player-controls .player-play{width:32px;height:32px}.player-progress,.player-volume{display:none}.mobile-nav{position:fixed;z-index:8;inset:auto 0 0;display:flex;justify-content:space-around;padding:8px 7px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #ffffff12;background:#17171df5;backdrop-filter:blur(18px)}.mobile-link{min-width:63px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 5px;border:0;background:none;color:#85848f;font-size:9px}.mobile-link svg{width:19px;height:19px}.mobile-link.active{color:#c5a0ff}.toast{bottom:135px}.empty-collection{min-height:250px}}
 @media(max-width:390px){.home-greeting h1{font-size:23px}.featured-copy{max-width:76%}.featured-copy h2{font-size:27px}.feature-visual{left:46%;opacity:.55}.section-heading h2{font-size:16px}}
+
+
+/* MADKID catalogue and official video player */
+.artist-description{margin:-7px 0 17px;color:var(--muted);font-size:12px}
+.track-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.track-card{display:flex;align-items:center;gap:13px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);text-align:left;transition:background .2s,border-color .2s,transform .2s}
+.track-card:hover{background:var(--panel2);border-color:#a879f555;transform:translateY(-2px)}
+.track-card img{width:88px;height:58px;object-fit:cover;border-radius:8px;background:#28232f}
+.track-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.track-info b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-info small{color:var(--muted);font-size:10px}
+.track-play{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:#a879f51d;color:#c5a0ff}
+.track-play svg{width:17px;height:17px;fill:currentColor;stroke:none}
+.music-modal{position:fixed;z-index:30;inset:0;display:grid;place-items:center;padding:20px}
+.music-modal-backdrop{position:absolute;inset:0;background:#050508d9;backdrop-filter:blur(8px)}
+.music-modal-card{position:relative;z-index:1;width:min(100%,720px);padding:24px;border:1px solid var(--line);border-radius:18px;background:#1b1b22;box-shadow:0 24px 90px #0009}
+.music-modal-card h2{margin:5px 0 17px;font-size:23px}
+.music-modal-close{position:absolute;right:16px;top:12px;width:34px;height:34px;border:0;border-radius:50%;background:#ffffff12;color:white;font-size:25px;line-height:1}
+.youtube-frame-wrap{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;border-radius:11px;background:#08080b}
+.youtube-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.music-source-note{margin:12px 0 0;color:var(--muted);font-size:10px}
+@media(max-width:700px){.track-grid{grid-template-columns:1fr}.track-card img{width:80px;height:54px}.music-modal{padding:12px}.music-modal-card{padding:18px 13px}.music-modal-card h2{font-size:19px}}
