@@ -692,3 +692,23 @@ a:focus:not(:focus-visible),
 button, a, [role="button"], [role="tab"]{
  -webkit-touch-callout:none;
 }
+
+
+/* Android/WebView: suppress blue tap/focus flashes on every interactive surface */
+:where(*, *::before, *::after) {
+  -webkit-tap-highlight-color: rgba(0,0,0,0) !important;
+  tap-highlight-color: transparent !important;
+}
+:where(button, a, input, textarea, select, label, summary, [role],
+       [tabindex], .track-card, .track-row, .track-item, .player-bar,
+       .player-track, .mood-card, .collection-tile, .nav-link,
+       .mobile-link, .home-shortcut, .wave-button, .icon-button,
+       .profile-pill, .mini-profile, .owner-admin-nav button) {
+  -webkit-tap-highlight-color: transparent !important;
+}
+:where(button, a, [role="button"], [role="tab"], [tabindex]):active {
+  -webkit-tap-highlight-color: transparent !important;
+}
+:where(button, a, input, textarea, select, [role="button"], [role="tab"], [tabindex]):focus:not(:focus-visible) {
+  outline: none !important;
+}
