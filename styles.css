@@ -85,3 +85,53 @@ body{background:#111116}
 
 .publish-open{max-width:230px;margin:2px 0 0}
 @media(max-width:700px){.publish-open{max-width:none}}
+
+
+/* VAYRONA functional audio player */
+.player-bar{z-index:12;grid-template-columns:minmax(150px,1fr) 132px minmax(150px,1.4fr) 22px 82px;gap:14px;height:82px;padding:0 22px 0 250px}
+.player-track-open{width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.player-cover{width:48px;height:48px;object-fit:cover;border-radius:7px;background:linear-gradient(140deg,#d1a5ff,#53356f)}
+.player-track-copy{display:block;min-width:0}
+.player-track-copy b,.player-track-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-track-copy b{font-size:11px}.player-track-copy small{margin-top:5px;color:#92919d;font-size:9px}
+.player-progress input,.full-seek-row input,.volume-slider,.full-volume input{width:100%;min-width:0;accent-color:#bd96ff;cursor:pointer}
+.player-progress input{height:4px}
+.player-controls button,.volume-toggle{cursor:pointer}
+.player-controls .icon-pause,.full-controls .icon-pause{display:none}
+.player-controls .is-playing .icon-play,.full-controls .is-playing .icon-play{display:none}
+.player-controls .is-playing .icon-pause,.full-controls .is-playing .icon-pause{display:block}
+.volume-toggle{width:25px;height:30px;display:grid;place-items:center;border:0;background:transparent;color:#aaa9b4}
+.volume-toggle svg{width:18px;height:18px}.volume-toggle.muted{color:#bd96ff}
+.full-player{position:fixed;z-index:30;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 25%,#38274c 0%,#17141e 48%,#101014 100%);overflow:auto}
+.full-player.is-open{display:flex}
+.full-player-close{position:absolute;top:max(18px,env(safe-area-inset-top));right:22px;width:44px;height:44px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#fff;font-size:24px;cursor:pointer}
+.full-player-content{width:min(100%,420px);display:flex;flex-direction:column;align-items:center;text-align:center}
+.full-cover{width:min(68vw,320px);height:min(68vw,320px);object-fit:cover;border-radius:18px;background:linear-gradient(140deg,#d1a5ff,#53356f);box-shadow:0 24px 75px #0008;margin-bottom:32px}
+.full-player-content .eyebrow{margin-bottom:10px;color:#c5a5fa;font-size:9px;letter-spacing:1.6px}
+.full-player-content h2{max-width:100%;margin:0;color:#fff;font-size:25px;line-height:1.25;overflow-wrap:anywhere}
+.full-player-content>p:not(.eyebrow){margin:8px 0 28px;color:#aaa5b3;font-size:13px}
+.full-seek-row{width:100%;display:grid;grid-template-columns:38px minmax(0,1fr) 38px;align-items:center;gap:12px;color:#b6b2be;font-size:10px;font-variant-numeric:tabular-nums}
+.full-seek-row input{height:5px}
+.full-controls{display:flex;align-items:center;justify-content:center;gap:34px;margin:26px 0 32px}
+.full-controls button{width:40px;height:40px;display:grid;place-items:center;border:0;background:transparent;color:#e5e0eb;cursor:pointer}
+.full-controls svg{width:24px;height:24px}
+.full-controls .full-play{width:62px;height:62px;border-radius:50%;background:#f4effb;color:#17131e}
+.full-controls .full-play svg{width:27px;height:27px}
+.full-volume{width:min(100%,230px);display:flex;align-items:center;gap:14px;color:#a8a2b0;font-size:9px;letter-spacing:1px}
+.full-volume input{flex:1}
+@media(max-width:760px){
+ .main-area{padding-bottom:154px}
+ .player-bar{inset:auto 0 calc(58px + env(safe-area-inset-bottom)) 0;height:auto;min-height:76px;grid-template-columns:minmax(0,1fr) 112px;grid-template-rows:auto 3px;gap:6px 10px;padding:9px 13px 10px;background:#1a1921f7}
+ .player-track{grid-column:1;grid-row:1;gap:9px}
+ .player-cover{width:42px;height:42px}
+ .player-track-copy b{font-size:10px}.player-track-copy small{font-size:8px}
+ .player-controls{grid-column:2;grid-row:1;gap:9px}
+ .player-controls button{width:25px;height:29px}
+ .player-controls .player-play{width:34px;height:34px}
+ .player-progress{grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:7px;font-size:8px}
+ .player-progress input{height:3px}
+ .volume-toggle,.volume-slider{display:none}
+ .full-player{padding:72px 22px 35px}
+ .full-cover{width:min(70vw,300px);height:min(70vw,300px);margin-bottom:27px}
+ .full-player-content h2{font-size:22px}
+}
