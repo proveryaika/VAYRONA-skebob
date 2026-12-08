@@ -550,3 +550,52 @@ input[type="range"]{accent-color:#bd96f4;cursor:pointer}
 /* Monthly listening counter on every track card */
 .track-card .track-monthly-plays{display:block;margin-top:1px;color:#c5a5f2;font-size:9px;line-height:1.35;font-weight:700;white-space:normal}
 @media(max-width:760px){.track-card .track-monthly-plays{font-size:9px}}
+
+
+/* Home shortcuts, weekly leaderboard and track proposals */
+.home-music-actions{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-bottom:28px}
+.home-music-actions .wave-button{width:100%;min-height:82px}
+.home-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-shortcut{display:flex;align-items:center;gap:11px;text-align:left;padding:14px 12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#211d28,#19161e);transition:border-color .2s,transform .2s}
+.home-shortcut:hover{border-color:#a879f5aa;transform:translateY(-2px)}
+.shortcut-icon{width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:11px;background:#a879f522;color:#c5a5ff;font-size:23px}
+.home-shortcut b,.home-shortcut small{display:block}
+.home-shortcut b{font-size:11px}
+.home-shortcut small{margin-top:4px;color:var(--muted);font-size:9px}
+.page-heading-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.suggestion-intro{max-width:560px;margin:0 0 22px}
+.suggestion-form{display:grid;gap:10px;max-width:560px;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.suggestion-form label{margin-top:5px;color:#ddd5e6;font-size:11px;font-weight:700}
+.suggestion-form input:not([type=file]){width:100%;min-height:44px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#100e13;color:#fff}
+.suggestion-form input[type=file]{width:100%;padding:12px;border:1px dashed #75618f;border-radius:10px;background:#15121a;color:var(--muted);font-size:11px}
+.leaderboard-list,.suggestions-list{display:grid;gap:10px;max-width:760px}
+.leaderboard-period{margin:0 0 5px;color:var(--muted);font-size:11px}
+.leaderboard-item{display:grid;grid-template-columns:38px 52px minmax(0,1fr) auto;align-items:center;gap:13px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.leaderboard-rank{color:#c19bff;font-size:16px;font-weight:800;text-align:center}
+.leaderboard-item img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.leaderboard-copy{min-width:0}
+.leaderboard-copy b,.leaderboard-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leaderboard-copy b{font-size:12px}
+.leaderboard-copy small{margin-top:4px;color:var(--muted);font-size:10px}
+.leaderboard-count{color:#c5a5ff;font-size:10px;font-weight:800;white-space:nowrap}
+.suggestion-review-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 14px;align-items:center;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.suggestion-review-cover{grid-row:span 4;width:76px;height:76px;object-fit:cover;border-radius:12px;background:var(--panel2)}
+.suggestion-review-card h3{margin:0;font-size:13px}
+.suggestion-review-card p{margin:0}
+.suggestion-review-card audio{width:100%;height:34px;min-width:0}
+.suggestion-review-actions{display:flex;gap:8px;flex-wrap:wrap}
+.suggestion-review-actions button{min-height:36px;padding:8px 13px;font-size:10px}
+#openSuggestionsPage{width:100%;margin:12px 0}
+#suggestionsCount{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:8px;padding:0 5px;border-radius:20px;background:#a879f522;color:#d0b6ff}
+@media(max-width:760px){
+.home-music-actions{grid-template-columns:1fr;gap:10px}
+.home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-shortcut{padding:12px 9px;gap:8px}
+.shortcut-icon{width:32px;height:32px}
+.home-shortcut b{font-size:10px}
+.leaderboard-item{grid-template-columns:28px 44px minmax(0,1fr);gap:9px;padding:10px}
+.leaderboard-item img{width:44px;height:44px}
+.leaderboard-count{grid-column:3;justify-self:start;margin-top:-3px}
+.suggestion-review-card{grid-template-columns:62px minmax(0,1fr);gap:7px 10px;padding:12px}
+.suggestion-review-cover{width:62px;height:62px}
+}
