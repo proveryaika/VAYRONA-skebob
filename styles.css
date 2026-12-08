@@ -186,3 +186,8 @@ body{background:#111116}
 .chat-compose-hint{display:flex;justify-content:space-between;gap:10px;padding:0 16px 12px;color:#817c8a;font-size:9px;background:#19181f}
 #chatPage{min-height:100%}
 @media(max-width:760px){.chat-page-heading{align-items:flex-start}.chat-subtitle{font-size:10px}.chat-panel{min-height:calc(100dvh - 260px);max-height:calc(100dvh - 230px)}.chat-messages{padding:14px 11px;gap:12px}.chat-message{max-width:92%}.chat-message-avatar{width:30px;height:30px}.chat-compose{padding:10px}.chat-compose-hint{padding:0 11px 10px;font-size:8px}.chat-compose-hint span:last-child{text-align:right}}
+
+
+/* Hide top-right shortcuts on every page, including Home. */
+.topbar-actions.home-only-actions{display:none!important}
+.app-shell.on-home .topbar-actions.home-only-actions{display:none!important}
