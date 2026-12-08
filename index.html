@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100d18">
+  <meta name="description" content="VAYRONA MUSIC — твоя музыкальная атмосфера.">
+  <title>VAYRONA MUSIC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <main id="authView" class="auth-wrap">
+    <section class="auth-card">
+      <a class="brand brand-auth" href="#" aria-label="Vayrona Music">
+        <span class="brand-mark">V</span><span>VAYRONA <b>MUSIC</b></span>
+      </a>
+      <div class="auth-art">
+        <div class="orb orb-one"></div><div class="orb orb-two"></div>
+        <div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="art-caption">YOUR SOUND. YOUR SPACE.</span>
+      </div>
+      <div class="auth-copy">
+        <p class="eyebrow">МУЗЫКА БЛИЖЕ</p>
+        <h1 id="authTitle">Твоя музыка<br><span>начинается здесь.</span></h1>
+        <p class="muted" id="authDescription">Создай аккаунт VAYRONA за пару секунд.</p>
+      </div>
+      <form id="authForm" class="auth-form">
+        <label for="username">Имя пользователя</label>
+        <input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="Например, neon_wave" required>
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="Минимум 8 символов" required>
+        <button id="authSubmit" class="primary-btn" type="submit">Создать аккаунт <span>↗</span></button>
+        <p id="authMessage" class="form-message" role="status"></p>
+      </form>
+      <p class="switch-auth"><span id="switchText">Уже есть аккаунт?</span> <button id="switchMode" type="button">Войти</button></p>
+      <p class="tiny-note">Имя: 3–24 символа, латинские буквы, цифры и _.</p>
+    </section>
+  </main>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-tab="home"><span class="brand-mark">V</span><span>VAYRONA <b>MUSIC</b></span></a>
+      <p class="side-label">МЕНЮ</p>
+      <button class="nav-link active" data-tab="home"><span>⌂</span> Главная</button>
+      <button class="nav-link" data-tab="search"><span>⌕</span> Поиск</button>
+      <button class="nav-link" data-tab="collection"><span>▤</span> Моя коллекция</button>
+      <div class="sidebar-bottom"><div class="mini-profile"><div class="avatar" id="sideAvatar">V</div><div><b id="sideUsername">Пользователь</b><small>Мой аккаунт</small></div></div></div>
+    </aside>
+    <section class="main-area">
+      <header class="topbar">
+        <div class="crumb"><span class="live-dot"></span> ТВОЯ МУЗЫКАЛЬНАЯ ВСЕЛЕННАЯ</div>
+        <button id="profileButton" class="profile-pill"><span class="avatar small" id="topAvatar">V</span><span id="topUsername">Профиль</span><span>⌄</span></button>
+      </header>
+      <div class="content">
+        <section id="homePage" class="page">
+          <div class="welcome-row"><div><p class="eyebrow">ПОНЕДЕЛЬНИК МОЖЕТ ЗВУЧАТЬ ПО-ДРУГОМУ</p><h1>Поймай свой<br><span>вайб.</span></h1><p class="muted">Открой для себя пространство будущей музыки.</p></div><div class="hero-symbol">V<span>✦</span></div></div>
+          <div class="hero-banner"><div class="banner-glow"></div><div class="banner-content"><span class="tag">VAYRONA ORIGINAL</span><h2>Здесь будет<br>твой следующий<br><em>любимый звук.</em></h2><p>Мы готовим музыкальную библиотеку. Скоро здесь появятся треки и подборки.</p><button class="outline-btn" data-tab="search">Исследовать <span>↗</span></button></div><div class="banner-disc"><div class="disc-core">V</div></div></div>
+          <div class="section-heading"><div><p class="eyebrow">ВЫБИРАЙ НАСТРОЕНИЕ</p><h2>Твой момент</h2></div><span class="muted">01 / 04</span></div>
+          <div class="mood-grid">
+            <button class="mood-card mood-violet" data-mood="Энергия"><span>✦</span><b>Энергия</b><small>Включить движение</small></button>
+            <button class="mood-card mood-blue" data-mood="Фокус"><span>◉</span><b>Фокус</b><small>Поймать концентрацию</small></button>
+            <button class="mood-card mood-pink" data-mood="Спокойствие"><span>☾</span><b>Спокойствие</b><small>Замедлиться</small></button>
+            <button class="mood-card mood-orange" data-mood="Открытия"><span>✧</span><b>Открытия</b><small>Найти новое</small></button>
+          </div>
+          <div class="section-heading"><div><p class="eyebrow">СОВСЕМ СКОРО</p><h2>Подборки VAYRONA</h2></div></div>
+          <div class="coming-row"><div class="coming-art art-one">01</div><div><b>Новые релизы</b><p class="muted">Свежие треки — скоро</p></div><span class="coming-tag">В РАЗРАБОТКЕ</span></div>
+          <div class="coming-row"><div class="coming-art art-two">02</div><div><b>Твой микс</b><p class="muted">Подборка под тебя — скоро</p></div><span class="coming-tag">В РАЗРАБОТКЕ</span></div>
+        </section>
+
+        <section id="searchPage" class="page hidden">
+          <p class="eyebrow">НАЙДИ СВОЙ ЗВУК</p><h1 class="page-title">Поиск</h1>
+          <div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Поиск по настроениям и разделам..." autocomplete="off"></div>
+          <div class="section-heading"><div><p class="eyebrow">КАТЕГОРИИ</p><h2>Исследуй</h2></div></div>
+          <div id="searchMoods" class="mood-grid">
+            <button class="mood-card mood-violet" data-mood="Энергия"><span>✦</span><b>Энергия</b><small>Драйв и движение</small></button>
+            <button class="mood-card mood-blue" data-mood="Фокус"><span>◉</span><b>Фокус</b><small>Для концентрации</small></button>
+            <button class="mood-card mood-pink" data-mood="Спокойствие"><span>☾</span><b>Спокойствие</b><small>Тихий момент</small></button>
+            <button class="mood-card mood-orange" data-mood="Открытия"><span>✧</span><b>Открытия</b><small>Новое звучание</small></button>
+          </div>
+          <p id="searchEmpty" class="empty-note hidden">Пока ничего не найдено. Попробуй другое слово.</p>
+          <div class="notice"><span>✦</span><div><b>Музыкальная библиотека в разработке</b><p>Поиск пока работает по разделам и настроениям. Треки добавим позже.</p></div></div>
+        </section>
+
+        <section id="collectionPage" class="page hidden">
+          <p class="eyebrow">ВСЁ СОБРАННОЕ В ОДНОМ МЕСТЕ</p><h1 class="page-title">Моя коллекция</h1>
+          <div class="empty-collection"><div class="empty-icon">▤</div><h2>Здесь будет твоя музыка</h2><p>Когда появятся треки, ты сможешь сохранять любимое здесь.</p><button class="outline-btn" data-tab="search">Исследовать VAYRONA ↗</button></div>
+        </section>
+
+        <section id="profilePage" class="page hidden">
+          <p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h1 class="page-title">Профиль</h1>
+          <div class="profile-card"><div class="profile-avatar" id="profileAvatar">V</div><div><span class="tag">VAYRONA MEMBER</span><h2 id="profileUsername">Пользователь</h2><p class="muted">Аккаунт VAYRONA MUSIC</p></div></div>
+          <div class="settings-row"><div><b>Аккаунт</b><p class="muted">Имя пользователя и сессия</p></div><span class="status-pill">Активен</span></div>
+          <button id="signOut" class="danger-btn">Выйти из аккаунта <span>↗</span></button>
+        </section>
+        <footer>VAYRONA MUSIC <span>·</span> СВОЯ ЧАСТОТА. СВОЙ МИР.</footer>
+      </div>
+    </section>
+    <nav class="mobile-nav">
+      <button class="mobile-link active" data-tab="home"><span>⌂</span>Главная</button>
+      <button class="mobile-link" data-tab="search"><span>⌕</span>Поиск</button>
+      <button class="mobile-link" data-tab="collection"><span>▤</span>Коллекция</button>
+      <button class="mobile-link" data-tab="profile"><span>◉</span>Профиль</button>
+    </nav>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
