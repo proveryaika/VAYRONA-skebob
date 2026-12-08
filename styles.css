@@ -136,6 +136,6 @@ body{background:#111116}
  .full-player-content h2{font-size:22px}
 }
 
-/* Player appears only after the first track is selected. */
-.player-bar{display:none}
-.player-bar.is-visible{display:grid}
+/* Idle state: absolutely no mini-player before playback. */
+#playerBar{display:none!important}
+#playerBar.is-visible{display:grid!important}
