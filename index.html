@@ -24,9 +24,16 @@
         script.src = sources[index];
         script.onload = function () {
           if (window.supabase && window.supabase.createClient) {
-            const app = document.createElement('script');
-            app.src = './app.js?v=buttons-recovery-2';
-            document.body.appendChild(app);
+            const startApp = function () {
+              const app = document.createElement('script');
+              app.src = './app.js?v=buttons-recovery-2';
+              document.body.appendChild(app);
+            };
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', startApp, { once: true });
+            } else {
+              startApp();
+            }
           } else {
             script.remove();
             loadSource(index + 1);
