@@ -6,6 +6,25 @@
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   const $ = id => document.getElementById(id);
   let isRegister = true, toastTimer;
+
+  const tracks={
+    rise:{title:'RISE',video:'Cs85gCoCaBA'},
+    faith:{title:'FAITH',video:'A0iJkPbU7yA'},
+    'bring-back':{title:'Bring Back',video:'LmWOUIxFq6o'},
+    'future-notes':{title:'Future Notes',video:'iC3xMSB5coE'}
+  };
+  function playTrack(id){
+    const track=tracks[id];if(!track)return;
+    $('nowPlayingTitle').textContent=track.title+' — MADKID';
+    $('youtubeFrame').src='https://www.youtube-nocookie.com/embed/'+track.video+'?autoplay=1&rel=0';
+    $('musicModal').classList.remove('hidden');
+    document.body.classList.add('player-open');
+  }
+  function closePlayer(){
+    $('youtubeFrame').src='about:blank';
+    $('musicModal').classList.add('hidden');
+    document.body.classList.remove('player-open');
+  }
   function showMessage(message,success=false){$('authMessage').textContent=message;$('authMessage').classList.toggle('success',success)}
   function toast(message){const node=$('toast');node.textContent=message;node.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('show'),2600)}
   function setLoading(loading){$('authSubmit').disabled=loading;$('authSubmit').innerHTML=loading?'Подожди...':(isRegister?'Создать аккаунт <span>↗</span>':'Войти <span>↗</span>')}
@@ -18,9 +37,11 @@
   async function enterApp(fallbackName){const {data}=await client.auth.getUser();setUsername(data?.user?.user_metadata?.username||fallbackName||'Пользователь');$('authView').classList.add('hidden');$('appView').classList.remove('hidden');showPage('home')}
   function showPage(page){['home','search','collection','profile'].forEach(name=>$(name+'Page').classList.toggle('hidden',name!==page));document.querySelectorAll('.nav-link[data-tab],.mobile-link[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===page));const labels={home:'ГЛАВНАЯ',search:'ПОИСК',collection:'МОЯ КОЛЛЕКЦИЯ',profile:'ПРОФИЛЬ'};$('crumbPage').textContent=labels[page]||'VAYRONA';window.scrollTo({top:0,behavior:'smooth'})}
   async function signOut(){await client.auth.signOut();$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('password').value='';showMessage('Ты вышел из аккаунта.',true)}
+  document.addEventListener('click',event=>{const track=event.target.closest('[data-track]');if(track)playTrack(track.dataset.track);if(event.target.closest('[data-close-player]'))closePlayer();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closePlayer()});
   $('authForm').addEventListener('submit',submitAuth);$('switchMode').addEventListener('click',()=>setAuthMode(!isRegister));$('signOut').addEventListener('click',signOut);$('profileButton').addEventListener('click',()=>showPage('profile'));$('topProfileButton').addEventListener('click',()=>showPage('profile'));
   document.addEventListener('click',event=>{const tab=event.target.closest('[data-tab]');if(tab){event.preventDefault();showPage(tab.dataset.tab)}const mood=event.target.closest('[data-mood]');if(mood)toast('Подборка «'+mood.dataset.mood+'» появится вместе с музыкой.');const notice=event.target.closest('[data-toast]');if(notice)toast(notice.dataset.toast)});
-  $('searchInput').addEventListener('input',()=>{const query=$('searchInput').value.trim().toLocaleLowerCase('ru');let shown=0;document.querySelectorAll('#searchMoods [data-mood]').forEach(card=>{const match=(card.dataset.mood+' '+card.innerText).toLocaleLowerCase('ru').includes(query);card.classList.toggle('hidden',!match);if(match)shown++});$('searchEmpty').classList.toggle('hidden',shown>0)});
+  $('searchInput').addEventListener('input',()=>{const query=$('searchInput').value.trim().toLocaleLowerCase('ru');let shown=0;document.querySelectorAll('#searchMoods [data-mood]').forEach(card=>{const match=(card.dataset.mood+' '+card.innerText).toLocaleLowerCase('ru').includes(query);card.classList.toggle('hidden',!match);if(match)shown++});document.querySelectorAll('#madkidTracks [data-track]').forEach(card=>{const match=card.innerText.toLocaleLowerCase('ru').includes(query)||'madkid'.includes(query);card.classList.toggle('hidden',!match);if(match)shown++});$('searchEmpty').classList.toggle('hidden',shown>0)});
   client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&!$('appView').classList.contains('hidden')){$('appView').classList.add('hidden');$('authView').classList.remove('hidden')}});
   client.auth.getSession().then(({data,error})=>{if(!error&&data.session)enterApp()});
 })();
