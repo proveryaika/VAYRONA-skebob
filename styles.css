@@ -599,3 +599,29 @@ input[type="range"]{accent-color:#bd96f4;cursor:pointer}
 .suggestion-review-card{grid-template-columns:62px minmax(0,1fr);gap:7px 10px;padding:12px}
 .suggestion-review-cover{width:62px;height:62px}
 }
+
+
+/* Единый вид выбора MP3 в публикации и предложении трека */
+.publish-form input.music-file-input,
+.suggestion-form input.music-file-input{
+ display:block;
+ width:100%;
+ min-height:44px;
+ padding:10px;
+ border:1px dashed #c09af344;
+ border-radius:11px;
+ background:#100e16;
+ color:#bfb5cc;
+ font:inherit;
+ font-size:11px;
+}
+.publish-form input.music-file-input::file-selector-button,
+.suggestion-form input.music-file-input::file-selector-button{
+ margin-right:12px;
+ padding:8px 11px;
+ border:1px solid #c09af344;
+ border-radius:8px;
+ background:#a879f51c;
+ color:#e3d1ff;
+ font:700 10px Manrope,sans-serif;
+}
