@@ -7,7 +7,7 @@
   const BUCKET = 'vayrona-music';
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   const $ = id => document.getElementById(id);
-  let isRegister = true, toastTimer, currentUser = null, tracks = [], currentTrackId = null, favorites = new Set(), waveMode = false, waveQueue = [], chatCooldownUntil = 0, chatCooldownTimer = null;
+  let isRegister = true, toastTimer, currentUser = null, tracks = [], currentTrackId = null, favorites = new Set(), waveMode = false, waveQueue = [], chatCooldownUntil = 0, chatCooldownTimer = null, userBadges = new Map();
   const audio = $('audioPlayer');
 
   function toast(message){const node=$('toast');node.textContent=message;node.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('show'),2800)}
@@ -18,8 +18,11 @@
   const internalEmail=username=>username.toLowerCase()+'@'+LOGIN_DOMAIN;
   async function register(username,password){const response=await fetch(REGISTER_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify({username,password})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||data.message||'Не удалось создать аккаунт. Попробуй ещё раз.')}
   async function submitAuth(event){event.preventDefault();const username=$('username').value.trim(),password=$('password').value;if(!validUsername(username))return showMessage('Имя: 3–24 символа, только A–Z, 0–9 и _.');if(password.length<8||password.length>128)return showMessage('Пароль должен содержать от 8 до 128 символов.');setLoading(true);showMessage('');try{if(isRegister)await register(username,password);const {error}=await client.auth.signInWithPassword({email:internalEmail(username),password});if(error)throw error;await enterApp(username)}catch(error){const msg=error?.message||'Что-то пошло не так.';showMessage(msg.toLowerCase().includes('already')||msg.toLowerCase().includes('duplicate')?'Это имя уже занято. Придумай другое.':msg)}finally{setLoading(false)}}
-  function setUsername(name){const username=name||'Пользователь';$('sideUsername').textContent=username;$('topUsername').textContent=username;$('profileUsername').textContent=username;['sideAvatar','topAvatar','profileAvatar'].forEach(id=>$(id).textContent=username.slice(0,1).toUpperCase())}
-  async function enterApp(fallbackName){const {data}=await client.auth.getUser();currentUser=data?.user||null;let profileName=currentUser?.user_metadata?.username||fallbackName||'';if(currentUser?.id){const profile=await client.from('user_profiles').select('username,username_normalized').eq('id',currentUser.id).maybeSingle();if(profile.data?.username)profileName=profile.data.username;}setUsername(profileName||'Пользователь');const isAdmin=currentUser?.id===ADMIN_ID||String(profileName).toLowerCase()==='vayrona';$('publisherPanel').classList.toggle('hidden',!isAdmin);$('authView').classList.add('hidden');$('appView').classList.remove('hidden');showPage('home');await Promise.all([loadTracks(),loadFavorites(),loadChat()])}
+  function fillUserMarks(container,username){container.replaceChildren();const record=userBadges.get(String(username||'').trim().toLowerCase());if(!record)return;if(record.badge_color){const badge=document.createElement('span');badge.className='vayrona-verified '+record.badge_color;badge.textContent='✓';badge.title=({blue:'Подтверждённый аккаунт',gold:'Золотая отметка',red:'Красная отметка'})[record.badge_color]||'Подтверждено';container.append(badge)}if(record.fake_mark){const fake=document.createElement('span');fake.className='vayrona-fake';fake.textContent='FAKE';fake.title='Метка FAKE';container.append(fake)}}
+  function refreshOwnMarks(){fillUserMarks($('sideMarks'),$('sideUsername').textContent);fillUserMarks($('topMarks'),$('topUsername').textContent);fillUserMarks($('profileMarks'),$('profileUsername').textContent)}
+  async function loadUserBadges(){const {data,error}=await client.from('user_badges').select('username,username_normalized,badge_color,fake_mark');if(error){console.error('Badge list error:',error);return}userBadges=new Map((data||[]).map(row=>[row.username_normalized,row]));refreshOwnMarks()}
+  function setUsername(name){const username=name||'Пользователь';$('sideUsername').textContent=username;$('topUsername').textContent=username;$('profileUsername').textContent=username;['sideAvatar','topAvatar','profileAvatar'].forEach(id=>$(id).textContent=username.slice(0,1).toUpperCase());refreshOwnMarks()}
+  async function enterApp(fallbackName){const {data}=await client.auth.getUser();currentUser=data?.user||null;let profileName=currentUser?.user_metadata?.username||fallbackName||'';if(currentUser?.id){const profile=await client.from('user_profiles').select('username,username_normalized').eq('id',currentUser.id).maybeSingle();if(profile.data?.username)profileName=profile.data.username;}setUsername(profileName||'Пользователь');const isAdmin=currentUser?.id===ADMIN_ID;$('publisherPanel').classList.toggle('hidden',!isAdmin);$('authView').classList.add('hidden');$('appView').classList.remove('hidden');showPage('home');await loadUserBadges();await Promise.all([loadTracks(),loadFavorites(),loadChat()])}
   function showPage(page){['home','search','chat','collection','profile'].forEach(name=>$(name+'Page').classList.toggle('hidden',name!==page));document.querySelectorAll('.nav-link[data-tab],.mobile-link[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===page));const labels={home:'ГЛАВНАЯ',search:'ПОИСК',chat:'ОБЩИЙ ЧАТ',collection:'МОЯ КОЛЛЕКЦИЯ',profile:'ПРОФИЛЬ'};$('crumbPage').textContent=labels[page]||'VAYRONA';$('appView').classList.toggle('on-home',page==='home');window.scrollTo({top:0,behavior:'smooth'})}
   async function signOut(){audio.pause();audio.removeAttribute('src');$('playerBar').classList.remove('is-visible');$('fullPlayer').classList.remove('is-open','has-track');await client.auth.signOut();currentUser=null;favorites.clear();waveQueue=[];waveMode=false;$('waveButton').classList.remove('active');$('waveButton').setAttribute('aria-pressed','false');$('waveCaption').textContent='Музыка под твой вкус';$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('password').value='';showMessage('Ты вышел из аккаунта.',true)}
   function formatTime(seconds){if(!Number.isFinite(seconds))return '--:--';return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')}
@@ -56,6 +59,25 @@
   client.channel('public-music-catalog').on('postgres_changes',{event:'INSERT',schema:'public',table:'music_tracks'},()=>loadTracks()).subscribe();
   function filterTracks(query){const q=(query||'').trim().toLocaleLowerCase('ru');let shown=0;document.querySelectorAll('#searchMoods [data-mood]').forEach(card=>{const match=!q||(card.dataset.mood+' '+card.innerText).toLocaleLowerCase('ru').includes(q);card.classList.toggle('hidden',!match);if(match)shown++});document.querySelectorAll('#searchTracks [data-track-id]').forEach(card=>{const match=card.innerText.toLocaleLowerCase('ru').includes(q);card.classList.toggle('hidden',!match);if(match)shown++});$('searchEmpty').classList.toggle('hidden',shown>0)}
 
+
+  async function grantUserBadge(event){
+    event.preventDefault();
+    if(currentUser?.id!==ADMIN_ID){toast('Эта функция доступна только владельцу VAYRONA.');return}
+    const username=$('badgeUsername').value.trim().toLowerCase(),color=$('badgeColor').value||null,fake=$('fakeMark').checked,button=$('grantBadgeButton'),message=$('badgeMessage');
+    message.textContent='';message.classList.remove('success');
+    if(!/^[a-z0-9_]{3,24}$/.test(username)){message.textContent='Введи корректный никнейм пользователя.';return}
+    button.disabled=true;button.textContent='Сохраняю…';
+    try{
+      const {data,error}=await client.from('user_badges').update({badge_color:color,fake_mark:fake,updated_at:new Date().toISOString()}).eq('username_normalized',username).select('username,username_normalized,badge_color,fake_mark').maybeSingle();
+      if(error)throw error;
+      if(!data){message.textContent='Пользователь с таким никнеймом не найден.';return}
+      message.textContent='Метки обновлены для @'+data.username+'.';message.classList.add('success');
+      await loadUserBadges();await loadChat();toast('Метки @'+data.username+' обновлены для всех.');
+    }catch(error){console.error(error);message.textContent=error?.message||'Не удалось выдать метку.'}
+    finally{button.disabled=false;button.textContent='Сохранить отметки'}
+  }
+  client.channel('vayrona-public-badges').on('postgres_changes',{event:'*',schema:'public',table:'user_badges'},async()=>{await loadUserBadges();if(currentUser?.id)await loadChat()}).subscribe();
+
   function formatChatTime(value){return new Date(value).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
   function renderChatMessage(row){
     const wrap=document.createElement('article');wrap.className='chat-message'+(row.user_id===currentUser?.id?' own':'');
@@ -65,7 +87,8 @@
     const name=document.createElement('b');name.textContent=row.username||'Пользователь';
     const time=document.createElement('time');time.dateTime=row.created_at;time.textContent=formatChatTime(row.created_at);
     const message=document.createElement('p');message.textContent=row.message;
-    meta.append(name,time);body.append(meta,message);wrap.append(avatar,body);return wrap
+    const marks=document.createElement('span');marks.className='user-marks';fillUserMarks(marks,row.username);
+    meta.append(name,marks,time);body.append(meta,message);wrap.append(avatar,body);return wrap
   }
   async function loadChat(){
     if(!currentUser?.id)return;
@@ -114,7 +137,7 @@
   $('volumeSlider').addEventListener('input',()=>setVolume($('volumeSlider').value));$('fullVolume').addEventListener('input',()=>setVolume($('fullVolume').value));
   $('muteButton').addEventListener('click',()=>{if(audio.muted||audio.volume===0)setVolume(0.7);else{audio.muted=true;$('muteButton').classList.add('muted');$('muteButton').setAttribute('aria-label','Включить звук')}});
   audio.addEventListener('play',()=>{$('miniTrackTitle').classList.add('playing');syncPlayState()});audio.addEventListener('pause',()=>{$('miniTrackTitle').classList.remove('playing');syncPlayState()});audio.addEventListener('timeupdate',updateProgress);audio.addEventListener('durationchange',updateProgress);audio.addEventListener('loadedmetadata',()=>{updateProgress();document.querySelectorAll('.track-card[data-track-id]').forEach(card=>{if(card.dataset.trackId===currentTrackId){const duration=card.querySelector('.track-duration');if(duration)duration.textContent=formatTime(audio.duration)}})});audio.addEventListener('ended',()=>{if(tracks.length>1)stepTrack(1);else{audio.currentTime=0;audio.pause();updateProgress()}});audio.addEventListener('error',()=>{if(audio.src)toast('Ошибка аудиофайла. Проверь, что MP3 полностью загрузился.')});
-  $('authForm').addEventListener('submit',submitAuth);$('switchMode').addEventListener('click',()=>setAuthMode(!isRegister));$('signOut').addEventListener('click',signOut);$('profileButton').addEventListener('click',()=>showPage('profile'));$('topProfileButton').addEventListener('click',()=>showPage('profile'));$('publishForm').addEventListener('submit',publishTrack);$('openPublishForm').addEventListener('click',()=>{$('publishForm').classList.remove('hidden');$('openPublishForm').classList.add('hidden');$('trackTitle').focus()});
+  $('authForm').addEventListener('submit',submitAuth);$('switchMode').addEventListener('click',()=>setAuthMode(!isRegister));$('signOut').addEventListener('click',signOut);$('profileButton').addEventListener('click',()=>showPage('profile'));$('topProfileButton').addEventListener('click',()=>showPage('profile'));$('publishForm').addEventListener('submit',publishTrack);$('openPublishForm').addEventListener('click',()=>{$('publishForm').classList.remove('hidden');$('openPublishForm').classList.add('hidden');$('trackTitle').focus()});$('openBadgeForm').addEventListener('click',()=>{$('badgeForm').classList.toggle('hidden');$('badgeUsername').focus()});$('badgeForm').addEventListener('submit',grantUserBadge);
   $('searchInput').addEventListener('input',()=>filterTracks($('searchInput').value));$('chatForm').addEventListener('submit',sendChatMessage);
   client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&!$('appView').classList.contains('hidden')){$('appView').classList.add('hidden');$('authView').classList.remove('hidden');currentUser=null}});
   client.auth.getSession().then(({data,error})=>{if(!error&&data.session)enterApp()});
