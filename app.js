@@ -35,7 +35,7 @@
     const artist=document.createElement('small');artist.textContent=track.artist||'VAYRONA';
     const duration=document.createElement('small');duration.className='track-duration';duration.textContent='Нажми, чтобы слушать';const monthly=document.createElement('small');monthly.className='track-monthly-plays';monthly.textContent='За '+getMonthlyLabel()+': '+Number(track.monthly_play_count||0).toLocaleString('ru-RU')+' прослушиваний';info.append(title,artist,duration,monthly);
     const like=document.createElement('button');like.type='button';like.className='track-favorite'+(favorites.has(track.id)?' is-favorite':'');like.dataset.favoriteId=track.id;like.setAttribute('aria-label',favorites.has(track.id)?'Убрать из избранного':'Добавить в избранное');like.setAttribute('aria-pressed',String(favorites.has(track.id)));like.innerHTML='<svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg>';
-    const report=document.createElement('button');report.type='button';report.className='track-report';report.textContent='⚑';report.title='Пожаловаться на песню';report.setAttribute('aria-label','Пожаловаться на песню');report.addEventListener('click',event=>{event.stopPropagation();reportContent('track',track.id,track.title)});
+    const report=document.createElement('button');report.type='button';report.className='track-report';report.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/></svg>';report.title='Пожаловаться на песню';report.setAttribute('aria-label','Пожаловаться на песню');report.addEventListener('click',event=>{event.stopPropagation();reportContent('track',track.id,track.title)});
     const play=document.createElement('button');play.type='button';play.className='track-play';play.dataset.trackPlay='';play.setAttribute('aria-label','Слушать '+track.title);play.innerHTML='<svg viewBox="0 0 24 24"><path d="m9 6 10 6-10 6z"/></svg>';
     card.append(img,info,like,report,play);return card
   }
@@ -136,9 +136,9 @@
     }catch(error){console.error(error);if(coverPath)await client.storage.from(BUCKET).remove([coverPath]);if(audioPath)await client.storage.from(BUCKET).remove([audioPath]);toast(error?.message||'Не удалось обработать предложение.');approve.disabled=false;reject.disabled=false}
   }
 
-  client.channel('public-music-catalog').on('postgres_changes',{event:'INSERT',schema:'public',table:'music_tracks'},()=>loadTracks()).subscribe();
-  client.channel('monthly-track-play-counts').on('postgres_changes',{event:'*',schema:'public',table:'monthly_track_plays'},()=>loadTracks()).subscribe();
-  client.channel('weekly-track-leaderboard').on('postgres_changes',{event:'*',schema:'public',table:'weekly_track_plays'},()=>loadLeaderboard()).subscribe();
+  client.channel('public-music-catalog').on('postgres_changes',{event:'*',schema:'public',table:'music_tracks'},()=>loadTracks()).subscribe();
+  client.channel('monthly-track-play-counts').on('postgres_changes',{event:'*',schema:'public',table:'monthly_track_plays'},()=>{loadTracks();if(isOwner()&&!$('adminStatsPanel').classList.contains('hidden'))loadAdminStats()}).subscribe();
+  client.channel('weekly-track-leaderboard').on('postgres_changes',{event:'*',schema:'public',table:'weekly_track_plays'},()=>{loadLeaderboard();if(isOwner()&&!$('adminStatsPanel').classList.contains('hidden'))loadAdminStats()}).subscribe();
   client.channel('track-proposal-updates').on('postgres_changes',{event:'*',schema:'public',table:'track_suggestions'},()=>{if(currentUser?.id===ADMIN_ID){loadSuggestions();loadAdminStats()}}).subscribe();
   client.channel('vayrona-announcements').on('postgres_changes',{event:'*',schema:'public',table:'admin_announcements'},()=>loadAnnouncements()).subscribe();
   client.channel('vayrona-reports').on('postgres_changes',{event:'*',schema:'public',table:'user_reports'},()=>{if(isOwner()){loadAdminStats();if(!$('adminReportsPanel').classList.contains('hidden'))loadAdminReports()}}).subscribe();
@@ -177,6 +177,7 @@
     data.forEach(user=>{
       const row=document.createElement('article');row.className='admin-user-row';
       const heading=document.createElement('div');heading.className='admin-user-heading';const name=document.createElement('b');name.textContent='@'+user.username;const date=document.createElement('small');date.textContent='С нами с '+new Date(user.created_at).toLocaleDateString('ru-RU');heading.append(name,date);
+      if(user.user_id===ADMIN_ID){const ownerNote=document.createElement('small');ownerNote.className='admin-record-status';ownerNote.textContent='Аккаунт владельца — ограничения недоступны';row.append(heading,ownerNote);list.append(row);return}
       const warning=document.createElement('input');warning.maxLength=300;warning.placeholder='Текст предупреждения (необязательно)';warning.value=user.warning_note||'';
       const actions=document.createElement('div');actions.className='admin-record-actions admin-user-actions';
       const save=document.createElement('button');save.type='button';save.className='small-admin-action';save.textContent='Сохранить предупреждение';
