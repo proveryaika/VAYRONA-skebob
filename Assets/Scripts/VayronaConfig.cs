@@ -4,10 +4,9 @@ namespace VayronaMusic
 {
     public static class VayronaConfig
     {
-        // Set the Supabase publishable key here in your local Unity project.
-        // Never use a secret or service_role key in an Android client.
+        // This is a public client key. Never place a secret/service_role key in the app.
         public const string SupabaseUrl = "https://prymfqmgptdmzbqwxhov.supabase.co";
-        public const string SupabasePublishableKey = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+        public const string SupabasePublishableKey = "sb_publishable_UX4shpvjQ2sJ9XdQZ-uNzQ_xkiCRO7C";
 
         public const string ProfilesTable = "user_profiles";
         public const string InternalLoginDomain = "login.vayrona.invalid";
