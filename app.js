@@ -138,6 +138,7 @@
   client.channel('public-music-catalog').on('postgres_changes',{event:'INSERT',schema:'public',table:'music_tracks'},()=>loadTracks()).subscribe();
   client.channel('monthly-track-play-counts').on('postgres_changes',{event:'*',schema:'public',table:'monthly_track_plays'},()=>loadTracks()).subscribe();
   client.channel('weekly-track-leaderboard').on('postgres_changes',{event:'*',schema:'public',table:'weekly_track_plays'},()=>loadLeaderboard()).subscribe();
+  client.channel('track-proposal-updates').on('postgres_changes',{event:'*',schema:'public',table:'track_suggestions'},()=>{if(currentUser?.id===ADMIN_ID)loadSuggestions()}).subscribe();
   function filterTracks(query){const q=(query||'').trim().toLocaleLowerCase('ru');let shown=0;document.querySelectorAll('#searchMoods [data-mood]').forEach(card=>{const match=!q||(card.dataset.mood+' '+card.innerText).toLocaleLowerCase('ru').includes(q);card.classList.toggle('hidden',!match);if(match)shown++});document.querySelectorAll('#searchTracks [data-track-id]').forEach(card=>{const match=card.innerText.toLocaleLowerCase('ru').includes(q);card.classList.toggle('hidden',!match);if(match)shown++});$('searchEmpty').classList.toggle('hidden',shown>0)}
 
 
