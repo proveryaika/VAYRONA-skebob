@@ -491,3 +491,57 @@ input[type="range"]{accent-color:#bd96f4;cursor:pointer}
 .chat-message-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .chat-message-meta .user-marks{gap:4px;margin:0}
 @media(max-width:760px){.vayrona-verified{width:18px;height:18px}.username-line{gap:5px}}
+
+
+/* Owner tools layout fix */
+.verification-tools{
+  display:block;position:relative;margin-top:20px;padding:20px;
+  border:1px solid rgba(192,154,243,.22);border-radius:16px;
+  background:linear-gradient(145deg,#211a2d,#17131e);
+}
+.verification-heading{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:0 0 15px;
+}
+.verification-heading h3{margin:3px 0 0;font-size:16px;color:#f1e9fa}
+.secondary-admin-btn{
+  width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:0 14px;border:1px solid #bd96f45c;border-radius:11px;
+  background:#a879f51b;color:#e3d1ff;font-size:12px;font-weight:800;
+}
+.secondary-admin-btn:hover{background:#a879f52c;border-color:#d0adff}
+.secondary-admin-btn span{font-size:17px;line-height:1}
+.badge-form{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+  margin-top:15px;padding-top:15px;border-top:1px solid #ffffff12;
+}
+.badge-form.hidden{display:none!important}
+.badge-form label:not(.fake-check){
+  display:block;margin:5px 0 0;color:#c9bfd4;font-size:11px;font-weight:800;
+}
+.badge-form input:not([type="checkbox"]),.badge-form select{
+  display:block;width:100%;min-width:0;min-height:46px;padding:0 13px;
+  border:1px solid #ffffff1c;border-radius:10px;background:#100e16;
+  color:#f7f1ff;font:500 12px Manrope,sans-serif;outline:none;
+}
+.badge-form input:focus,.badge-form select:focus{
+  border-color:#bd96f477;box-shadow:0 0 0 3px #a879f51a;
+}
+.badge-form .fake-check{
+  display:flex;align-items:center;gap:10px;margin:7px 0 2px;
+  color:#ddd3e8;font-size:12px;cursor:pointer;
+}
+.badge-form .fake-check input{
+  width:18px;height:18px;flex:none;margin:0;accent-color:#e05a72;
+}
+.badge-form .fake-check span{display:inline}
+.badge-form .upload-hint{margin:0;line-height:1.6}
+.badge-form .primary-btn{width:100%;min-height:46px;margin:4px 0 0}
+.badge-form .form-message{min-height:16px;margin:0;font-size:10px}
+#badgeMessage:empty{display:none}
+@media(max-width:760px){
+  .verification-tools{margin-top:16px;padding:16px;border-radius:14px}
+  .verification-heading{align-items:flex-start}
+  .verification-heading .publisher-lock{flex:none}
+  .badge-form{gap:7px}
+}
