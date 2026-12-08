@@ -78,8 +78,9 @@
   }
   function showPage(page) {
     ['home','search','collection','profile'].forEach(name => $(name + 'Page').classList.toggle('hidden', name !== page));
-    document.querySelectorAll('[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === page));
-    if (page === 'search') $('searchInput').focus({ preventScroll: true });
+    document.querySelectorAll('.nav-link[data-tab], .mobile-link[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === page));
+    const labels = { home: 'ГЛАВНАЯ', search: 'ПОИСК', collection: 'МОЯ КОЛЛЕКЦИЯ', profile: 'ПРОФИЛЬ' };
+    $('crumbPage').textContent = labels[page] || 'VAYRONA';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   async function signOut() {
@@ -91,6 +92,7 @@
   $('switchMode').addEventListener('click', () => setAuthMode(!isRegister));
   $('signOut').addEventListener('click', signOut);
   $('profileButton').addEventListener('click', () => showPage('profile'));
+  $('topProfileButton').addEventListener('click', () => showPage('profile'));
   document.addEventListener('click', event => {
     const tab = event.target.closest('[data-tab]');
     if (tab) { event.preventDefault(); showPage(tab.dataset.tab); }
