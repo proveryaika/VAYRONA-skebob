@@ -9,9 +9,8 @@ namespace VAYRONA.Config
     {
         public const string ProjectUrl = "https://prymfqmgptdmzbqwxhov.supabase.co";
 
-        // Replace with the project's publishable key (sb_publishable_...) or legacy anon key.
-        // This is a public client key; database access must be protected by RLS.
-        public const string PublishableKey = "REPLACE_WITH_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+        // Public publishable key. Database access must be protected by RLS.
+        public const string PublishableKey = "sb_publishable_UX4shpvjQ2sJ9XdQZ-uNzQ_xkiCRO7C";
 
         public static bool IsConfigured =>
             !string.IsNullOrWhiteSpace(ProjectUrl) &&
