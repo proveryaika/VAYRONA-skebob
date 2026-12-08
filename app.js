@@ -23,7 +23,7 @@
   function refreshOwnMarks(){fillUserMarks($('sideMarks'),$('sideUsername').textContent);fillUserMarks($('topMarks'),$('topUsername').textContent);fillUserMarks($('profileMarks'),$('profileUsername').textContent)}
   async function loadUserBadges(){const {data,error}=await client.from('user_badges').select('username,username_normalized,badge_color,fake_mark');if(error){console.error('Badge list error:',error);return}userBadges=new Map((data||[]).map(row=>[row.username_normalized,row]));refreshOwnMarks()}
   function setUsername(name){const username=name||'Пользователь';$('sideUsername').textContent=username;$('topUsername').textContent=username;$('profileUsername').textContent=username;['sideAvatar','topAvatar','profileAvatar'].forEach(id=>$(id).textContent=username.slice(0,1).toUpperCase());refreshOwnMarks()}
-  async function enterApp(fallbackName){const {data}=await client.auth.getUser();currentUser=data?.user||null;let profileName=currentUser?.user_metadata?.username||fallbackName||'';if(currentUser?.id){const profile=await client.from('user_profiles').select('username,username_normalized').eq('id',currentUser.id).maybeSingle();if(profile.data?.username)profileName=profile.data.username;}setUsername(profileName||'Пользователь');const isAdmin=currentUser?.id===ADMIN_ID;$('publisherPanel').classList.toggle('hidden',!isAdmin);$('authView').classList.add('hidden');$('appView').classList.remove('hidden');showPage('home');await loadUserBadges();await Promise.all([loadTracks(),loadFavorites(),loadChat(),loadLeaderboard()])}
+  async function enterApp(fallbackName){const {data}=await client.auth.getUser();currentUser=data?.user||null;let profileName=currentUser?.user_metadata?.username||fallbackName||'';if(currentUser?.id){const profile=await client.from('user_profiles').select('username,username_normalized').eq('id',currentUser.id).maybeSingle();if(profile.data?.username)profileName=profile.data.username;}setUsername(profileName||'Пользователь');const isAdmin=currentUser?.id===ADMIN_ID;$('publisherPanel').classList.toggle('hidden',!isAdmin);$('authView').classList.add('hidden');$('appView').classList.remove('hidden');showPage('home');await loadUserBadges();await Promise.all([loadTracks(),loadFavorites(),loadChat(),loadLeaderboard(),loadAnnouncements(),loadOwnRestriction()])}
   function showPage(page){['home','search','chat','collection','profile','leaderboard','suggest','suggestions'].forEach(name=>$(name+'Page').classList.toggle('hidden',name!==page));document.querySelectorAll('.nav-link[data-tab],.mobile-link[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===page));const labels={home:'ГЛАВНАЯ',search:'ПОИСК',chat:'ОБЩИЙ ЧАТ',collection:'МОЯ КОЛЛЕКЦИЯ',profile:'ПРОФИЛЬ',leaderboard:'ЛИДЕРБОРД',suggest:'ПРЕДЛОЖИТЬ ТРЕК',suggestions:'ПРЕДЛОЖЕНИЯ'};$('crumbPage').textContent=labels[page]||'VAYRONA';$('appView').classList.toggle('on-home',page==='home');window.scrollTo({top:0,behavior:'smooth'})}
   async function signOut(){audio.pause();audio.removeAttribute('src');$('playerBar').classList.remove('is-visible');$('fullPlayer').classList.remove('is-open','has-track');await client.auth.signOut();currentUser=null;favorites.clear();waveQueue=[];waveMode=false;$('waveButton').classList.remove('active');$('waveButton').setAttribute('aria-pressed','false');$('waveCaption').textContent='Музыка под твой вкус';$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('password').value='';showMessage('Ты вышел из аккаунта.',true)}
   function formatTime(seconds){if(!Number.isFinite(seconds))return '--:--';return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')}
@@ -35,8 +35,8 @@
     const artist=document.createElement('small');artist.textContent=track.artist||'VAYRONA';
     const duration=document.createElement('small');duration.className='track-duration';duration.textContent='Нажми, чтобы слушать';const monthly=document.createElement('small');monthly.className='track-monthly-plays';monthly.textContent='За '+getMonthlyLabel()+': '+Number(track.monthly_play_count||0).toLocaleString('ru-RU')+' прослушиваний';info.append(title,artist,duration,monthly);
     const like=document.createElement('button');like.type='button';like.className='track-favorite'+(favorites.has(track.id)?' is-favorite':'');like.dataset.favoriteId=track.id;like.setAttribute('aria-label',favorites.has(track.id)?'Убрать из избранного':'Добавить в избранное');like.setAttribute('aria-pressed',String(favorites.has(track.id)));like.innerHTML='<svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg>';
-    const play=document.createElement('button');play.type='button';play.className='track-play';play.dataset.trackPlay='';play.setAttribute('aria-label','Слушать '+track.title);play.innerHTML='<svg viewBox="0 0 24 24"><path d="m9 6 10 6-10 6z"/></svg>';
-    card.append(img,info,like,play);return card
+    const report=document.createElement('button');report.type='button';report.className='track-report';report.textContent='⚑';report.title='Пожаловаться на песню';report.setAttribute('aria-label','Пожаловаться на песню');report.addEventListener('click',event=>{event.stopPropagation();reportContent('track',track.id,track.title)});\n    const play=document.createElement('button');play.type='button';play.className='track-play';play.dataset.trackPlay='';play.setAttribute('aria-label','Слушать '+track.title);play.innerHTML='<svg viewBox="0 0 24 24"><path d="m9 6 10 6-10 6z"/></svg>';
+    card.append(img,info,like,report,play);return card
   }
   function renderTracks(){
     const home=$('musicCatalog'),search=$('searchTracks'),liked=$('favoriteTracks');home.replaceChildren();search.replaceChildren();liked.replaceChildren();$('trackCount').textContent=tracks.length+' ТРЕКОВ';
@@ -138,8 +138,101 @@
   client.channel('public-music-catalog').on('postgres_changes',{event:'INSERT',schema:'public',table:'music_tracks'},()=>loadTracks()).subscribe();
   client.channel('monthly-track-play-counts').on('postgres_changes',{event:'*',schema:'public',table:'monthly_track_plays'},()=>loadTracks()).subscribe();
   client.channel('weekly-track-leaderboard').on('postgres_changes',{event:'*',schema:'public',table:'weekly_track_plays'},()=>loadLeaderboard()).subscribe();
-  client.channel('track-proposal-updates').on('postgres_changes',{event:'*',schema:'public',table:'track_suggestions'},()=>{if(currentUser?.id===ADMIN_ID)loadSuggestions()}).subscribe();
-  function filterTracks(query){const q=(query||'').trim().toLocaleLowerCase('ru');let shown=0;document.querySelectorAll('#searchMoods [data-mood]').forEach(card=>{const match=!q||(card.dataset.mood+' '+card.innerText).toLocaleLowerCase('ru').includes(q);card.classList.toggle('hidden',!match);if(match)shown++});document.querySelectorAll('#searchTracks [data-track-id]').forEach(card=>{const match=card.innerText.toLocaleLowerCase('ru').includes(q);card.classList.toggle('hidden',!match);if(match)shown++});$('searchEmpty').classList.toggle('hidden',shown>0)}
+  client.channel('track-proposal-updates').on('postgres_changes',{event:'*',schema:'public',table:'track_suggestions'},()=>{if(currentUser?.id===ADMIN_ID){loadSuggestions();loadAdminStats()}}).subscribe();\n  client.channel('vayrona-announcements').on('postgres_changes',{event:'*',schema:'public',table:'admin_announcements'},()=>loadAnnouncements()).subscribe();\n  client.channel('vayrona-reports').on('postgres_changes',{event:'*',schema:'public',table:'user_reports'},()=>{if(isOwner()){loadAdminStats();if(!$('adminReportsPanel').classList.contains('hidden'))loadAdminReports()}}).subscribe();
+
+  function isOwner(){return currentUser?.id===ADMIN_ID}
+  async function loadAdminStats(){
+    if(!isOwner())return;const grid=$('adminStatsGrid');grid.innerHTML='<p class="empty-note">Загружаем статистику…</p>';
+    const {data,error}=await client.rpc('admin_dashboard_stats');if(error){console.error(error);grid.innerHTML='<p class="empty-note">Не удалось загрузить статистику.</p>';return}
+    const labels=[['users_total','Пользователей'],['tracks_total','Опубликовано песен'],['plays_today','Прослушиваний сегодня'],['plays_week','Прослушиваний за неделю'],['plays_month','Прослушиваний за месяц'],['suggestions_pending','Ожидают предложений'],['reports_open','Открытых жалоб']];
+    grid.replaceChildren();labels.forEach(([key,label])=>{const card=document.createElement('article');card.className='admin-stat-card';const value=document.createElement('b');value.textContent=Number(data?.[key]||0).toLocaleString('ru-RU');const caption=document.createElement('span');caption.textContent=label;card.append(value,caption);grid.append(card)})
+  }
+  async function loadAdminTracks(){
+    if(!isOwner())return;const list=$('adminTracksList');list.innerHTML='<p class="empty-note">Загружаем песни…</p>';
+    const {data,error}=await client.from('music_tracks').select('id,title,artist,cover_path,audio_path,published,created_at').order('created_at',{ascending:false});
+    if(error){console.error(error);list.innerHTML='<p class="empty-note">Не удалось загрузить песни.</p>';return}
+    list.replaceChildren();if(!data?.length){list.innerHTML='<p class="empty-note">Пока нет песен.</p>';return}
+    data.forEach(track=>{
+      const row=document.createElement('article');row.className='admin-track-row';
+      const title=document.createElement('input');title.value=track.title;title.maxLength=100;title.setAttribute('aria-label','Название песни');
+      const artist=document.createElement('input');artist.value=track.artist;artist.maxLength=100;artist.setAttribute('aria-label','Автор песни');
+      const status=document.createElement('span');status.className='admin-record-status';status.textContent=track.published?'Опубликована':'Скрыта';
+      const actions=document.createElement('div');actions.className='admin-record-actions';
+      const save=document.createElement('button');save.className='small-admin-action';save.type='button';save.textContent='Сохранить';
+      save.addEventListener('click',async()=>{save.disabled=true;const {error}=await client.from('music_tracks').update({title:title.value.trim(),artist:artist.value.trim()}).eq('id',track.id);save.disabled=false;if(error){toast('Не удалось изменить песню.');console.error(error)}else{toast('Изменения сохранены.');await loadTracks()}});
+      const toggle=document.createElement('button');toggle.className='small-admin-action';toggle.type='button';toggle.textContent=track.published?'Скрыть':'Вернуть';
+      toggle.addEventListener('click',async()=>{toggle.disabled=true;const {error}=await client.from('music_tracks').update({published:!track.published}).eq('id',track.id);if(error){toggle.disabled=false;toast('Не удалось изменить статус.');return}toast(track.published?'Песня скрыта из каталога.':'Песня снова опубликована.');await Promise.all([loadAdminTracks(),loadTracks()])});
+      const remove=document.createElement('button');remove.className='small-admin-action danger-admin-action';remove.type='button';remove.textContent='Удалить';
+      remove.addEventListener('click',async()=>{if(!confirm('Удалить песню «'+track.title+'» без возможности восстановления?'))return;remove.disabled=true;const {error}=await client.from('music_tracks').delete().eq('id',track.id);if(error){remove.disabled=false;toast('Не удалось удалить песню.');console.error(error);return}await client.storage.from(BUCKET).remove([track.cover_path,track.audio_path]);toast('Песня удалена.');await Promise.all([loadAdminTracks(),loadTracks()])});
+      actions.append(save,toggle,remove);row.append(title,artist,status,actions);list.append(row)
+    })
+  }
+  async function loadAdminUsers(){
+    if(!isOwner())return;const list=$('adminUsersList');list.innerHTML='<p class="empty-note">Загружаем пользователей…</p>';
+    const {data,error}=await client.rpc('admin_list_users');if(error){console.error(error);list.innerHTML='<p class="empty-note">Не удалось загрузить пользователей.</p>';return}
+    list.replaceChildren();if(!data?.length){list.innerHTML='<p class="empty-note">Пользователей пока нет.</p>';return}
+    data.forEach(user=>{
+      const row=document.createElement('article');row.className='admin-user-row';
+      const heading=document.createElement('div');heading.className='admin-user-heading';const name=document.createElement('b');name.textContent='@'+user.username;const date=document.createElement('small');date.textContent='С нами с '+new Date(user.created_at).toLocaleDateString('ru-RU');heading.append(name,date);
+      const warning=document.createElement('input');warning.maxLength=300;warning.placeholder='Текст предупреждения (необязательно)';warning.value=user.warning_note||'';
+      const actions=document.createElement('div');actions.className='admin-record-actions admin-user-actions';
+      const save=document.createElement('button');save.type='button';save.className='small-admin-action';save.textContent='Сохранить предупреждение';
+      save.addEventListener('click',()=>saveRestriction(user,warning.value,null));
+      const block=[['1 час',1],['24 часа',24],['7 дней',168]];
+      block.forEach(([label,hours])=>{const btn=document.createElement('button');btn.type='button';btn.className='small-admin-action';btn.textContent=label;btn.addEventListener('click',()=>saveRestriction(user,warning.value,new Date(Date.now()+hours*3600000).toISOString())) ;actions.append(btn)});
+      const unblock=document.createElement('button');unblock.type='button';unblock.className='small-admin-action';unblock.textContent='Снять блок';unblock.addEventListener('click',()=>saveRestriction(user,warning.value,''));
+      const current=document.createElement('small');current.className='admin-record-status';current.textContent=user.blocked_until&&new Date(user.blocked_until)>new Date()?'Ограничен до '+new Date(user.blocked_until).toLocaleString('ru-RU'):'Без блокировки';
+      actions.append(save,unblock);row.append(heading,current,warning,actions);list.append(row)
+    })
+  }
+  async function saveRestriction(user,warning,blockedUntil){
+    if(!isOwner())return;const payload={user_id:user.user_id,username:user.username,warning_note:warning.trim()||null,updated_by:currentUser.id,updated_at:new Date().toISOString()};
+    if(blockedUntil!==null)payload.blocked_until=blockedUntil||null;else payload.blocked_until=user.blocked_until||null;
+    const {error}=await client.from('admin_user_restrictions').upsert(payload,{onConflict:'user_id'});if(error){console.error(error);toast('Не удалось сохранить ограничение.');return}toast(blockedUntil===''?'Блокировка снята.':blockedUntil?'Ограничение установлено.':'Предупреждение сохранено.');await loadAdminUsers()
+  }
+  async function loadAdminAnnouncements(){
+    if(!isOwner())return;const list=$('adminAnnouncementsList');list.innerHTML='<p class="empty-note">Загружаем объявления…</p>';
+    const {data,error}=await client.from('admin_announcements').select('id,title,message,active,created_at').order('created_at',{ascending:false}).limit(30);
+    if(error){console.error(error);list.innerHTML='<p class="empty-note">Не удалось загрузить объявления.</p>';return}
+    list.replaceChildren();if(!data?.length){list.innerHTML='<p class="empty-note">Объявлений пока нет.</p>';return}
+    data.forEach(item=>{const card=document.createElement('article');card.className='admin-report-card';const title=document.createElement('b');title.textContent=item.title;const message=document.createElement('p');message.textContent=item.message;const meta=document.createElement('small');meta.textContent=(item.active?'Активно':'Скрыто')+' · '+new Date(item.created_at).toLocaleString('ru-RU');card.append(title,message,meta);if(item.active){const btn=document.createElement('button');btn.type='button';btn.className='small-admin-action';btn.textContent='Скрыть';btn.addEventListener('click',async()=>{const {error}=await client.from('admin_announcements').update({active:false}).eq('id',item.id);if(error){toast('Не удалось скрыть объявление.');return}await Promise.all([loadAdminAnnouncements(),loadAnnouncements()])});card.append(btn)}list.append(card)})
+  }
+  async function publishAnnouncement(event){
+    event.preventDefault();if(!isOwner())return;const title=$('announcementTitle').value.trim(),message=$('announcementMessage').value.trim(),button=$('announcementSubmit');
+    if(!title||!message)return;button.disabled=true;const {error}=await client.from('admin_announcements').insert({title,message,created_by:currentUser.id});
+    button.disabled=false;if(error){console.error(error);$('announcementStatus').textContent='Не удалось опубликовать объявление.';return}
+    $('announcementForm').reset();$('announcementStatus').textContent='Объявление опубликовано для всех.';$('announcementStatus').classList.add('success');await Promise.all([loadAdminAnnouncements(),loadAnnouncements(),loadAdminStats()]);toast('Объявление отправлено всем пользователям.')
+  }
+  async function loadAnnouncements(){
+    const banner=$('announcementBanner');if(!banner)return;const {data,error}=await client.from('admin_announcements').select('id,title,message,created_at').eq('active',true).order('created_at',{ascending:false}).limit(3);
+    if(error){console.warn(error);return}banner.replaceChildren();if(!data?.length){banner.classList.add('hidden');return}
+    data.forEach(item=>{const card=document.createElement('article');card.className='announcement-item';const title=document.createElement('b');title.textContent=item.title;const message=document.createElement('p');message.textContent=item.message;card.append(title,message);banner.append(card)});banner.classList.remove('hidden')
+  }
+  async function loadAdminReports(){
+    if(!isOwner())return;const list=$('adminReportsList');list.innerHTML='<p class="empty-note">Загружаем жалобы…</p>';
+    const {data,error}=await client.from('user_reports').select('id,reporter_username,target_type,target_id,target_label,reason,status,created_at').order('created_at',{ascending:false}).limit(100);
+    if(error){console.error(error);list.innerHTML='<p class="empty-note">Не удалось загрузить жалобы.</p>';return}
+    $('reportsCount').textContent=String((data||[]).filter(x=>x.status==='open').length);list.replaceChildren();if(!data?.length){list.innerHTML='<p class="empty-note">Жалоб пока нет.</p>';return}
+    data.forEach(report=>{const card=document.createElement('article');card.className='admin-report-card';const heading=document.createElement('b');heading.textContent=report.target_type.toUpperCase()+' · '+report.target_label;const reason=document.createElement('p');reason.textContent=report.reason;const meta=document.createElement('small');meta.textContent='От @'+report.reporter_username+' · '+new Date(report.created_at).toLocaleString('ru-RU')+' · '+report.status;card.append(heading,reason,meta);
+      if(report.status==='open'){const actions=document.createElement('div');actions.className='admin-record-actions';[['reviewed','Рассмотрено'],['dismissed','Отклонить']].forEach(([status,label])=>{const btn=document.createElement('button');btn.type='button';btn.className='small-admin-action';btn.textContent=label;btn.addEventListener('click',async()=>{const {error}=await client.from('user_reports').update({status,reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq('id',report.id);if(error){toast('Не удалось обновить жалобу.');return}await Promise.all([loadAdminReports(),loadAdminStats()])});actions.append(btn)});card.append(actions)}list.append(card)
+    })
+  }
+  async function reportContent(type,id,label){
+    if(!currentUser?.id||id===currentUser.id)return;const reason=prompt('Почему ты отправляешь жалобу на «'+label+'»?');if(!reason||reason.trim().length<3)return toast('Укажи причину жалобы (минимум 3 символа).');
+    const {error}=await client.from('user_reports').insert({reporter_id:currentUser.id,reporter_username:$('sideUsername').textContent,target_type:type,target_id:String(id),target_label:String(label).slice(0,160),reason:reason.trim().slice(0,500)});
+    if(error){console.error(error);toast('Не удалось отправить жалобу.')}else toast('Жалоба отправлена владельцу.')
+  }
+  async function loadOwnRestriction(){
+    if(!currentUser?.id)return;const {data,error}=await client.from('admin_user_restrictions').select('warning_note,blocked_until').eq('user_id',currentUser.id).maybeSingle();
+    if(error){console.warn(error);return}const notice=$('accountNotice');const blocked=data?.blocked_until&&new Date(data.blocked_until)>new Date();
+    if(data?.warning_note||blocked){notice.textContent=(data.warning_note?'Предупреждение от владельца: '+data.warning_note+' ':'')+(blocked?'Ограничения действуют до '+new Date(data.blocked_until).toLocaleString('ru-RU')+'.':'');notice.classList.remove('hidden')}else notice.classList.add('hidden')
+  }
+  function showAdminPanel(name){
+    if(!isOwner())return;const names=['stats','tracks','users','announcements','reports'];names.forEach(key=>{const panel=$( 'admin'+key[0].toUpperCase()+key.slice(1)+'Panel');if(panel)panel.classList.toggle('hidden',key!==name)});
+    document.querySelectorAll('[data-admin-panel]').forEach(btn=>btn.classList.toggle('active',btn.dataset.adminPanel===name));
+    if(name==='stats')loadAdminStats();if(name==='tracks')loadAdminTracks();if(name==='users')loadAdminUsers();if(name==='announcements')loadAdminAnnouncements();if(name==='reports')loadAdminReports()
+  }
+\n  function filterTracks(query){const q=(query||'').trim().toLocaleLowerCase('ru');let shown=0;document.querySelectorAll('#searchMoods [data-mood]').forEach(card=>{const match=!q||(card.dataset.mood+' '+card.innerText).toLocaleLowerCase('ru').includes(q);card.classList.toggle('hidden',!match);if(match)shown++});document.querySelectorAll('#searchTracks [data-track-id]').forEach(card=>{const match=card.innerText.toLocaleLowerCase('ru').includes(q);card.classList.toggle('hidden',!match);if(match)shown++});$('searchEmpty').classList.toggle('hidden',shown>0)}
 
 
   async function grantUserBadge(event){
@@ -170,7 +263,7 @@
     const time=document.createElement('time');time.dateTime=row.created_at;time.textContent=formatChatTime(row.created_at);
     const message=document.createElement('p');message.textContent=row.message;
     const marks=document.createElement('span');marks.className='user-marks';fillUserMarks(marks,row.username);
-    meta.append(name,marks,time);body.append(meta,message);wrap.append(avatar,body);return wrap
+    meta.append(name,marks,time);body.append(meta,message);if(row.user_id!==currentUser?.id){const report=document.createElement('button');report.type='button';report.className='chat-report-user';report.textContent='Пожаловаться';report.addEventListener('click',()=>reportContent('user',row.user_id,row.username));body.append(report)}wrap.append(avatar,body);return wrap
   }
   async function loadChat(){
     if(!currentUser?.id)return;
@@ -223,7 +316,7 @@
   $('volumeSlider').addEventListener('input',()=>setVolume($('volumeSlider').value));$('fullVolume').addEventListener('input',()=>setVolume($('fullVolume').value));
   $('muteButton').addEventListener('click',()=>{if(audio.muted||audio.volume===0)setVolume(0.7);else{audio.muted=true;$('muteButton').classList.add('muted');$('muteButton').setAttribute('aria-label','Включить звук')}});
   audio.addEventListener('play',()=>{if(listenSession)listenSession.lastPosition=audio.currentTime;$('miniTrackTitle').classList.add('playing');syncPlayState()});audio.addEventListener('pause',()=>{if(listenSession)listenSession.lastPosition=null;$('miniTrackTitle').classList.remove('playing');syncPlayState()});audio.addEventListener('timeupdate',handleListeningProgress);audio.addEventListener('seeking',()=>{if(listenSession)listenSession.lastPosition=null});audio.addEventListener('seeked',()=>{if(listenSession)listenSession.lastPosition=audio.currentTime});audio.addEventListener('durationchange',updateProgress);audio.addEventListener('loadedmetadata',()=>{updateProgress();document.querySelectorAll('.track-card[data-track-id]').forEach(card=>{if(card.dataset.trackId===currentTrackId){const duration=card.querySelector('.track-duration');if(duration)duration.textContent=formatTime(audio.duration)}})});audio.addEventListener('ended',()=>{if(tracks.length>1)stepTrack(1);else{audio.currentTime=0;audio.pause();listenSession=null;updateProgress()}});audio.addEventListener('error',()=>{if(audio.src)toast('Ошибка аудиофайла. Проверь, что MP3 полностью загрузился.')});
-  $('authForm').addEventListener('submit',submitAuth);$('suggestionForm').addEventListener('submit',submitSuggestion);$('openSuggestionsPage').addEventListener('click',()=>{showPage('suggestions');loadSuggestions()});$('switchMode').addEventListener('click',()=>setAuthMode(!isRegister));$('signOut').addEventListener('click',signOut);$('profileButton').addEventListener('click',()=>showPage('profile'));$('topProfileButton').addEventListener('click',()=>showPage('profile'));$('publishForm').addEventListener('submit',publishTrack);$('openPublishForm').addEventListener('click',()=>{$('publishForm').classList.remove('hidden');$('openPublishForm').classList.add('hidden');$('trackTitle').focus()});$('openBadgeForm').addEventListener('click',()=>{$('badgeForm').classList.toggle('hidden');$('badgeUsername').focus()});$('badgeForm').addEventListener('submit',grantUserBadge);
+  $('authForm').addEventListener('submit',submitAuth);$('suggestionForm').addEventListener('submit',submitSuggestion);$('openSuggestionsPage').addEventListener('click',()=>{showPage('suggestions');loadSuggestions()});$('switchMode').addEventListener('click',()=>setAuthMode(!isRegister));$('signOut').addEventListener('click',signOut);$('profileButton').addEventListener('click',()=>showPage('profile'));$('topProfileButton').addEventListener('click',()=>showPage('profile'));$('publishForm').addEventListener('submit',publishTrack);$('openPublishForm').addEventListener('click',()=>{$('publishForm').classList.remove('hidden');$('openPublishForm').classList.add('hidden');$('trackTitle').focus()});$('openBadgeForm').addEventListener('click',()=>{$('badgeForm').classList.toggle('hidden');$('badgeUsername').focus()});$('badgeForm').addEventListener('submit',grantUserBadge);\n  document.querySelectorAll('[data-admin-panel]').forEach(button=>button.addEventListener('click',()=>showAdminPanel(button.dataset.adminPanel)));\n  $('refreshAdminStats').addEventListener('click',loadAdminStats);$('refreshAdminTracks').addEventListener('click',loadAdminTracks);$('refreshAdminUsers').addEventListener('click',loadAdminUsers);$('refreshAnnouncements').addEventListener('click',loadAdminAnnouncements);$('refreshAdminReports').addEventListener('click',loadAdminReports);$('announcementForm').addEventListener('submit',publishAnnouncement);
   $('searchInput').addEventListener('input',()=>filterTracks($('searchInput').value));$('chatForm').addEventListener('submit',sendChatMessage);
   client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&!$('appView').classList.contains('hidden')){$('appView').classList.add('hidden');$('authView').classList.remove('hidden');currentUser=null}});
   client.auth.getSession().then(({data,error})=>{if(!error&&data.session)enterApp()});
