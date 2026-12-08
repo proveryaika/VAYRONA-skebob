@@ -8,17 +8,28 @@
   let isRegister = true, toastTimer;
 
   const tracks={
+    'youtube-first':{title:'Новый трек',video:'XZhS8rSdcoI'},
     '8milya':{title:'8 миля',video:'N9ZjkSrsZRA'},
     dyrki:{title:'дырки в штанах',video:'3KVuiRBk5RI'},
     'ty-che-obidelas':{title:'ты че обиделась',video:'GaGOwFAlwkU'},
     dinastiya:{title:'ДИНАСТИЯ',video:'J7NFL-eOxiQ'}
   };
+  const trackOrder=Object.keys(tracks);
+  let currentTrackId=null;
   function playTrack(id){
     const track=tracks[id];if(!track)return;
+    currentTrackId=id;
     $('nowPlayingTitle').textContent=track.title+' — madk1d';
+    $('miniTrackTitle').textContent=track.title;
+    $('miniTrackArtist').textContent='madk1d';
     $('youtubeFrame').src='https://www.youtube-nocookie.com/embed/'+track.video+'?autoplay=1&rel=0';
     $('musicModal').classList.remove('hidden');
     document.body.classList.add('player-open');
+  }
+  function stepTrack(direction){
+    if(!currentTrackId){playTrack(trackOrder[0]);return}
+    const next=(trackOrder.indexOf(currentTrackId)+direction+trackOrder.length)%trackOrder.length;
+    playTrack(trackOrder[next]);
   }
   function closePlayer(){
     $('youtubeFrame').src='about:blank';
@@ -37,7 +48,7 @@
   async function enterApp(fallbackName){const {data}=await client.auth.getUser();setUsername(data?.user?.user_metadata?.username||fallbackName||'Пользователь');$('authView').classList.add('hidden');$('appView').classList.remove('hidden');showPage('home')}
   function showPage(page){['home','search','collection','profile'].forEach(name=>$(name+'Page').classList.toggle('hidden',name!==page));document.querySelectorAll('.nav-link[data-tab],.mobile-link[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===page));const labels={home:'ГЛАВНАЯ',search:'ПОИСК',collection:'МОЯ КОЛЛЕКЦИЯ',profile:'ПРОФИЛЬ'};$('crumbPage').textContent=labels[page]||'VAYRONA';window.scrollTo({top:0,behavior:'smooth'})}
   async function signOut(){await client.auth.signOut();$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('password').value='';showMessage('Ты вышел из аккаунта.',true)}
-  document.addEventListener('click',event=>{const track=event.target.closest('[data-track]');if(track)playTrack(track.dataset.track);if(event.target.closest('[data-close-player]'))closePlayer();});
+  document.addEventListener('click',event=>{const track=event.target.closest('[data-track]');if(track)playTrack(track.dataset.track);if(event.target.closest('[data-close-player]'))closePlayer();if(event.target.closest('[data-player-prev]'))stepTrack(-1);if(event.target.closest('[data-player-next]'))stepTrack(1);if(event.target.closest('[data-player-toggle]')){if(currentTrackId)playTrack(currentTrackId);else playTrack(trackOrder[0]);}});
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closePlayer()});
   $('authForm').addEventListener('submit',submitAuth);$('switchMode').addEventListener('click',()=>setAuthMode(!isRegister));$('signOut').addEventListener('click',signOut);$('profileButton').addEventListener('click',()=>showPage('profile'));$('topProfileButton').addEventListener('click',()=>showPage('profile'));
   document.addEventListener('click',event=>{const tab=event.target.closest('[data-tab]');if(tab){event.preventDefault();showPage(tab.dataset.tab)}const mood=event.target.closest('[data-mood]');if(mood)toast('Подборка «'+mood.dataset.mood+'» появится вместе с музыкой.');const notice=event.target.closest('[data-toast]');if(notice)toast(notice.dataset.toast)});
