@@ -545,3 +545,8 @@ input[type="range"]{accent-color:#bd96f4;cursor:pointer}
   .verification-heading .publisher-lock{flex:none}
   .badge-form{gap:7px}
 }
+
+
+/* Monthly listening counter on every track card */
+.track-card .track-monthly-plays{display:block;margin-top:1px;color:#c5a5f2;font-size:9px;line-height:1.35;font-weight:700;white-space:normal}
+@media(max-width:760px){.track-card .track-monthly-plays{font-size:9px}}
