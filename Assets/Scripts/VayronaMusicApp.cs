@@ -204,7 +204,7 @@ namespace VayronaMusic
             SetStatus("Подключаемся…");
             if (register)
             {
-                string registerBody = "{\\"username\\":\\"" + Escape(username) + "\\",\\"password\\":\\"" + Escape(password) + "\\"}";
+                string registerBody = "{\"username\":\"" + Escape(username) + "\",\"password\":\"" + Escape(password) + "\"}";
                 using (var create = new UnityWebRequest(VayronaConfig.SupabaseUrl + "/functions/v1/username-register", "POST"))
                 {
                     create.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(registerBody));
@@ -222,7 +222,7 @@ namespace VayronaMusic
 
             // Username is mapped internally to a synthetic Auth identity; no email is requested from the listener.
             string url = VayronaConfig.SupabaseUrl + "/auth/v1/token?grant_type=password";
-            string body = "{\\"email\\":\\"" + Escape(AliasEmail(username)) + "\\",\\"password\\":\\"" + Escape(password) + "\\"}";
+            string body = "{\"email\":\"" + Escape(AliasEmail(username)) + "\",\"password\":\"" + Escape(password) + "\"}";
             using (var req = new UnityWebRequest(url, "POST"))
             {
                 req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
