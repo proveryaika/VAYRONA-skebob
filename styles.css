@@ -713,3 +713,10 @@ button, a, [role="button"], [role="tab"]{
   outline: none !important;
 }
 
+
+/* Disable text selection and long-press selection across the site */
+html, body, body * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
