@@ -6,9 +6,40 @@
   <title>VAYRONA MUSIC</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=owner-badge-artist-1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.120.0'"></script><script src="./app.js?v=buttons-recovery-1" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=owner-badge-artist-1">
+  <script>
+    (function () {
+      const sources = [
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0',
+        'https://unpkg.com/@supabase/supabase-js@2.120.0',
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
+      ];
+      function loadSource(index) {
+        if (index >= sources.length) {
+          const error = document.getElementById('startupError');
+          if (error) error.style.display = 'block';
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = sources[index];
+        script.onload = function () {
+          if (window.supabase && window.supabase.createClient) {
+            const app = document.createElement('script');
+            app.src = './app.js?v=buttons-recovery-2';
+            document.body.appendChild(app);
+          } else {
+            script.remove();
+            loadSource(index + 1);
+          }
+        };
+        script.onerror = function () { script.remove(); loadSource(index + 1); };
+        document.head.appendChild(script);
+      }
+      loadSource(0);
+    })();
+  </script>
 </head>
-<body>
+<body>\n  <div id="startupError" role="alert" style="display:none;position:fixed;z-index:99999;inset:12px 12px auto;padding:16px;border:1px solid #d97757;border-radius:12px;background:#211b1b;color:#fff;font:14px/1.5 sans-serif">Не удалось загрузить библиотеку приложения. Проверь подключение к интернету и открой сайт ещё раз.</div>
   <main id="authView" class="auth-wrap"><section class="auth-card">
     <a class="brand brand-auth" href="#"><span class="brand-mark">V</span><span>VAYRONA <b>MUSIC</b></span></a>
     <div class="auth-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="art-caption">YOUR SOUND. YOUR SPACE.</span></div>
