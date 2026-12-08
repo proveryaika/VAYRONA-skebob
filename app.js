@@ -79,8 +79,8 @@
     const title=$('suggestTitle').value.trim(),cover=$('suggestCover').files[0],file=$('suggestAudio').files[0],button=$('suggestSubmit'),message=$('suggestMessage');
     message.textContent='';message.classList.remove('success');
     if(!title||!cover||!file){message.textContent='Заполни название и выбери обложку с MP3.';return}
-    if(!/\\.mp3$/i.test(file.name)){message.textContent='Нужен файл с расширением .mp3.';return}
-    if(file.size>20*1024*1024||cover.size>5*1024*1024||!/^image\\/(jpeg|png|webp)$/.test(cover.type)){message.textContent='MP3 до 20 МБ, обложка JPG/PNG/WebP до 5 МБ.';return}
+    if(!file.name.toLowerCase().endsWith('.mp3')){message.textContent='Нужен файл с расширением .mp3.';return}
+    if(file.size>20*1024*1024||cover.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(cover.type)){message.textContent='MP3 до 20 МБ, обложка JPG/PNG/WebP до 5 МБ.';return}
     button.disabled=true;button.textContent='Отправляю…';let coverPath=null,audioPath=null;
     try{
       const id=crypto.randomUUID(),base=currentUser.id+'/'+id;
