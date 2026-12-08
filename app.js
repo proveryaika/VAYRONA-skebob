@@ -301,8 +301,8 @@
   client.channel('vayrona-global-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},()=>{if(currentUser?.id)loadChat()}).subscribe();
   function trackCoverUrl(track){return client.storage.from(BUCKET).getPublicUrl(track.cover_path).data.publicUrl}
   function parseLyrics(raw){
-    const lines=String(raw||'').split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
-    const timed=[];const pattern=/^\\[(\\d{1,2}):(\\d{2})(?:\\.(\\d{1,3}))?\\]\\s*(.*)$/;
+    const lines=String(raw||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+    const timed=[];const pattern=/^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)$/;
     lines.forEach(line=>{const match=line.match(pattern);if(match){const fraction=match[3]?Number('0.'+match[3]):0;timed.push({time:Number(match[1])*60+Number(match[2])+fraction,text:match[4]||'♪'})}});
     return timed.length?timed:lines.map(text=>({time:null,text}));
   }
