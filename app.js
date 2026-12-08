@@ -8,7 +8,7 @@
   let isRegister = true, toastTimer;
 
   const tracks={
-    'youtube-first':{title:'Новый трек',video:'XZhS8rSdcoI'},
+    'youtube-first':{title:'Трек с YouTube',video:'XZhS8rSdcoI'},
     '8milya':{title:'8 миля',video:'N9ZjkSrsZRA'},
     dyrki:{title:'дырки в штанах',video:'3KVuiRBk5RI'},
     'ty-che-obidelas':{title:'ты че обиделась',video:'GaGOwFAlwkU'},
