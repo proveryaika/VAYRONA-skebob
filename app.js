@@ -311,6 +311,18 @@
   async function countCompletedListen(session,duration){if(!session||session.counted||!currentUser?.id||!Number.isFinite(duration)||duration<=0||session.listenedSeconds<duration*0.75)return;session.counted=true;const {data:playCount,error}=await client.rpc('record_track_play',{p_track_id:session.trackId,p_listened_seconds:session.listenedSeconds,p_duration_seconds:duration});if(error){session.counted=false;console.warn('Could not record completed listen:',error);return}tracks=tracks.map(item=>item.id===session.trackId?{...item,monthly_play_count:Number(playCount)||0}:item);renderTracks()}
   function handleListeningProgress(){updateProgress();const session=listenSession;if(!session||session.counted||session.trackId!==currentTrackId||audio.paused||audio.seeking||!Number.isFinite(audio.duration)||audio.duration<=0)return;const position=audio.currentTime;if(session.lastPosition===null){session.lastPosition=position;return}const previous=session.lastPosition,delta=position-previous;session.lastPosition=position;if(delta>0&&delta<=2){addListenedRange(session,previous,position);if(session.listenedSeconds+0.05>=audio.duration*0.75)countCompletedListen(session,audio.duration)}}
   async function playTrack(id){const track=tracks.find(item=>item.id===id);if(!track)return;currentTrackId=id;const url=client.storage.from(BUCKET).getPublicUrl(track.audio_path).data.publicUrl;if(audio.src!==url){audio.pause();audio.src=url;audio.load()}else{audio.pause();audio.currentTime=0}startListenSession(id);updateTrackLabels(track);try{await audio.play();$('playerBar').classList.add('is-visible');$('fullPlayer').classList.remove('is-open')}catch(error){toast('Не удалось воспроизвести файл. Возможно, MP3 повреждён или недоступен.');console.error('Audio playback error:',error)}}
+  function updateTrackLabels(track){
+    const coverUrl=trackCoverUrl(track);
+    $('miniTrackTitle').textContent=track.title||'Без названия';
+    addArtistBadge($('miniTrackArtist'),track.artist||'VAYRONA');
+    $('miniCover').src=coverUrl;
+    $('miniCover').alt='Обложка '+(track.title||'трек');
+    $('fullCover').src=coverUrl;
+    $('fullCover').alt='Обложка '+(track.title||'трек');
+    $('fullTitle').textContent=track.title||'Без названия';
+    addArtistBadge($('fullArtist'),track.artist||'VAYRONA');
+    $('fullPlayer').classList.add('has-track');
+  }
   function stepTrack(direction){const list=waveMode&&waveQueue.length?waveQueue:tracks;if(!list.length)return;let index=list.findIndex(item=>item.id===currentTrackId);index=(index+direction+list.length)%list.length;playTrack(list[index].id)}
   function startWave(){if(!tracks.length){toast('В каталоге пока нет песен для волны.');return}if(waveMode){waveMode=false;waveQueue=[];$('waveButton').classList.remove('active');$('waveButton').setAttribute('aria-pressed','false');$('waveCaption').textContent='Музыка под твой вкус';toast('Моя волна выключена.');return}
   waveMode=true;waveQueue=[...tracks].sort((a,b)=>(Math.random()+(favorites.has(b.id)?0.8:0))-(Math.random()+(favorites.has(a.id)?0.8:0)));$('waveButton').classList.add('active');$('waveButton').setAttribute('aria-pressed','true');$('waveCaption').textContent='Волна играет для тебя';toast('Твоя музыкальная волна началась');playTrack(waveQueue[0].id)}
