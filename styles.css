@@ -734,3 +734,11 @@ html, body, body * {
 .leaderboard-user-marks{display:inline-flex;align-items:center;gap:3px;min-height:14px;flex:none}
 .leaderboard-user-marks .vayrona-verified{width:14px;height:14px}
 .leaderboard-user-marks .vayrona-fake{min-height:14px;padding:1px 4px;font-size:7px}
+
+/* Keep the registration screen hidden until saved login has been checked */
+.session-restore{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:var(--bg,#111015);color:var(--text,#fff);text-align:center}
+.session-restore.hidden{display:none}
+.session-restore b{font-size:15px}
+.session-restore small{color:var(--muted,#999);font-size:12px}
+.session-spinner{width:30px;height:30px;border:3px solid #ffffff22;border-top-color:#b58af4;border-radius:50%;animation:vayrona-session-spin .8s linear infinite}
+@keyframes vayrona-session-spin{to{transform:rotate(360deg)}}
