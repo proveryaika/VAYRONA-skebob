@@ -84,8 +84,9 @@
       const avatar=document.createElement('span');avatar.className='leaderboard-user-avatar';avatar.textContent=String(row.username||'П').slice(0,1).toUpperCase();
       const copy=document.createElement('div');copy.className='leaderboard-copy';
       const name=document.createElement('b');name.textContent=row.username||'Пользователь';
-      const marks=document.createElement('small');marks.className='leaderboard-user-marks';fillUserMarks(marks,row.username);
-      copy.append(name,marks);
+      const nameLine=document.createElement('div');nameLine.className='leaderboard-name-line';
+      const marks=document.createElement('span');marks.className='leaderboard-user-marks';fillUserMarks(marks,row.username);
+      nameLine.append(name,marks);copy.append(nameLine);
       const count=document.createElement('span');count.className='leaderboard-count';count.textContent=Number(row.play_count).toLocaleString('ru-RU')+' прослушиваний';
       item.append(rank,avatar,copy,count);list.append(item);
     });
