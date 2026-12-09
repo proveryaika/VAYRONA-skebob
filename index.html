@@ -6,7 +6,7 @@
   <title>VAYRONA MUSIC</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=snow-cards-2">
+  <link rel="stylesheet" href="./styles.css?v=playlists-history-1">
   <script>
     (function () {
       const sources = [
@@ -26,7 +26,7 @@
           if (window.supabase && window.supabase.createClient) {
             const startApp = function () {
               const app = document.createElement('script');
-              app.src = './app.js?v=durable-ui-3';
+              app.src = './app.js?v=playlists-history-1';
               document.body.appendChild(app);
             };
             if (document.readyState === 'loading') {
@@ -65,7 +65,7 @@
         <button class="nav-link" data-tab="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>Поиск</button><button class="nav-link" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5h9A4.5 4.5 0 0 1 21.5 9v4A4.5 4.5 0 0 1 17 17.5h-4l-4.5 3v-3A4.5 4.5 0 0 1 4 13V9a4.5 4.5 0 0 1 4-4.5Z"/><path d="M8 10h9M8 13h6"/></svg>Общий чат</button>
         <button class="nav-link" data-tab="collection"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/></svg>Моя коллекция</button>
       </div>
-      <div class="sidebar-group sidebar-playlists"><div class="side-label-row"><p class="side-label">МОИ ПЛЕЙЛИСТЫ</p><button class="plus-button" aria-label="Создать плейлист" data-toast="Создание плейлистов появится после запуска каталога.">+</button></div><div class="playlist-empty"><span class="playlist-empty-icon">♫</span><span>Здесь будут твои<br>плейлисты</span></div></div>
+      <div class="sidebar-group sidebar-playlists"><div class="side-label-row"><p class="side-label">МОЙ ПЛЕЙЛИСТ</p><button class="plus-button" aria-label="Создать плейлист" type="button" data-tab="collection">+</button></div><div id="sidebarPlaylistContent"><div class="playlist-empty"><span class="playlist-empty-icon">♫</span><span>Создай свой<br>плейлист</span></div></div></div>
       <div class="sidebar-bottom"><button class="mini-profile" id="profileButton"><span class="avatar" id="sideAvatar">V</span><span><span class="username-line"><b id="sideUsername">Пользователь</b><span id="sideMarks" class="user-marks"></span></span><small>Мой аккаунт</small></span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
     </aside>
     <section class="main-area">
@@ -89,10 +89,14 @@
 <section id="chatPage" class="page hidden"><div class="chat-page-heading"><div><p class="eyebrow">VAYRONA COMMUNITY</p><h1 class="page-title">Общий чат</h1><p class="chat-subtitle">Общайся со всеми слушателями VAYRONA MUSIC</p></div><span class="chat-online-mark"><i></i> Общий</span></div>
 <div class="chat-panel"><div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-placeholder">Загружаем сообщения…</p></div>
 <form id="chatForm" class="chat-compose"><input id="chatInput" type="text" maxlength="500" placeholder="Напиши сообщение…" autocomplete="off" required><button id="chatSend" type="submit" aria-label="Отправить сообщение"><svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/><path d="M9.7 13.3 21 3"/></svg></button></form><div class="chat-compose-hint"><span id="chatStatus">Не более 500 символов</span><span>Одно сообщение раз в 10 секунд</span></div></div></section>
-<section id="collectionPage" class="page hidden"><p class="eyebrow">ТВОИ СОХРАНЁННЫЕ ПЕСНИ</p><h1 class="page-title">Коллекция</h1>
-<div class="collection-tabs"><button class="collection-tab active" type="button">♡ Избранное</button></div>
-<div id="favoriteTracks" class="track-grid favorite-track-grid"></div>
-<div id="favoriteEmpty" class="empty-collection"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg></div><h2>Пока нет избранных песен</h2><p>Нажми на сердечко рядом с песней — она появится здесь.</p><button class="primary-btn empty-action" data-tab="home">Ко всем песням</button></div></section>
+<section id="collectionPage" class="page hidden"><p class="eyebrow">ТВОЯ МУЗЫКАЛЬНАЯ БИБЛИОТЕКА</p><h1 class="page-title">Коллекция</h1>
+<section class="collection-playlist-section"><div class="section-heading"><div><p class="eyebrow">ТВОЯ ПОДБОРКА</p><h2>Мой плейлист</h2></div><span class="coming-label">1 ПЛЕЙЛИСТ</span></div>
+<div id="createPlaylistPanel" class="create-playlist-panel"><div class="playlist-create-art"><span>♫</span></div><div class="playlist-create-copy"><b>Создай свой плейлист</b><p>Назови его как захочешь и собирай любимые песни в одном месте.</p></div><form id="createPlaylistForm" class="create-playlist-form"><input id="playlistNameInput" maxlength="40" placeholder="Название плейлиста" aria-label="Название плейлиста" required><button id="createPlaylistButton" class="primary-btn" type="submit">Создать плейлист</button></form></div>
+<div id="playlistCreatedPanel" class="created-playlist-panel hidden"><button class="created-playlist-tile" type="button" data-playlist-open><span class="created-playlist-art">♫</span><span class="created-playlist-copy"><b id="playlistNameDisplay">Мой плейлист</b><small>Твоя музыка · Открыть плейлист</small></span><span class="created-playlist-arrow">›</span></button></div>
+</section>
+<section class="collection-history-section"><div class="section-heading"><div><p class="eyebrow">ТВОЯ МУЗЫКАЛЬНАЯ ИСТОРИЯ</p><h2>Недавно слушал</h2></div><span class="coming-label">ПОСЛЕДНИЕ ПЕСНИ</span></div><div id="listeningHistoryList" class="listening-history-list"><p class="empty-note">Здесь появятся недавно прослушанные песни.</p></div></section>
+<section class="collection-favorites-section"><div class="section-heading"><div><p class="eyebrow">ТВОИ СОХРАНЁННЫЕ ПЕСНИ</p><h2>Избранное</h2></div></div><div id="favoriteTracks" class="track-grid favorite-track-grid"></div><div id="favoriteEmpty" class="empty-collection"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg></div><h2>Пока нет избранных песен</h2><p>Нажми на сердечко рядом с песней — она появится здесь.</p><button class="primary-btn empty-action" data-tab="home">Ко всем песням</button></div></section></section>
+<section id="playlistPage" class="page hidden"><div class="page-heading-row"><div><p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</p><h1 id="playlistPageTitle" class="page-title">Мой плейлист</h1><p class="muted">Только твои сохранённые песни.</p></div></div><div class="playlist-detail-actions"><button id="renamePlaylistButton" class="secondary-admin-btn" type="button">Переименовать</button><button id="deletePlaylistButton" class="secondary-admin-btn danger-admin-action" type="button">Удалить плейлист</button></div><div id="playlistTrackList" class="track-grid playlist-track-grid"></div></section>
 <section id="profilePage" class="page hidden"><p class="eyebrow">УПРАВЛЯЙ СВОИМ АККАУНТОМ</p><h1 class="page-title">Профиль</h1><div class="profile-card"><div class="profile-avatar" id="profileAvatar">V</div><div><span class="tag">VAYRONA MEMBER</span><div class="username-line profile-username-line"><h2 id="profileUsername">Пользователь</h2><span id="profileMarks" class="user-marks"></span></div><p class="muted">Твой аккаунт VAYRONA MUSIC</p></div></div><section id="publisherPanel" class="publisher-panel hidden"><div class="publisher-heading"><div><p class="eyebrow">ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА</p><h2>Добавить музыку</h2></div><span class="publisher-lock">VAYRONA</span></div><button id="openPublishForm" class="primary-btn publish-open" type="button">Добавить музыку <span>+</span></button><form id="publishForm" class="publish-form hidden"><label for="trackTitle">Название песни</label><input id="trackTitle" name="title" maxlength="100" placeholder="Например, Ночная дорога" required><label for="trackCover">Обложка песни</label><input id="trackCover" name="cover" type="file" accept="image/png,image/jpeg,image/webp" required><label for="trackAudio">Аудиофайл MP3</label><input id="trackAudio" name="audio" class="music-file-input" type="file" required><p class="upload-hint">MP3 до 20 МБ · Обложка JPG, PNG или WebP до 5 МБ</p><button id="publishButton" class="primary-btn" type="submit">Выпустить песню <span>↗</span></button><p id="publishMessage" class="form-message" role="status"></p></form><button id="openSuggestionsPage" class="secondary-admin-btn" type="button">Предложения <span id="suggestionsCount">0</span></button>
 <div class="owner-console">
   <div class="verification-heading"><div><p class="eyebrow">OWNER CONTROL CENTER</p><h3>Панель владельца</h3></div><span class="publisher-lock">ADMIN</span></div>
@@ -142,7 +146,7 @@
       </div>
       <section id="fullPlayer" class="full-player" aria-label="Музыкальный плеер">
         <button id="closePlayer" class="full-player-close" type="button" aria-label="Свернуть плеер">↓</button>
-        <div class="full-player-content"><img id="fullCover" class="full-cover" alt="Обложка трека"><p class="eyebrow">СЕЙЧАС ИГРАЕТ · VAYRONA MUSIC</p><h2 id="fullTitle">Выбери трек</h2><p id="fullArtist">VAYRONA</p>
+        <div class="full-player-content"><img id="fullCover" class="full-cover" alt="Обложка трека"><p class="eyebrow">СЕЙЧАС ИГРАЕТ · VAYRONA MUSIC</p><h2 id="fullTitle">Выбери трек</h2><p id="fullArtist">VAYRONA</p><button id="addCurrentToPlaylist" class="add-to-playlist-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Добавить в плейлист</button>
           <div class="full-seek-row"><span id="fullCurrentTime">0:00</span><input id="fullSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка песни"><span id="fullDuration">0:00</span></div>
           <div class="full-controls"><button type="button" aria-label="Предыдущий трек" data-player-prev><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 8 12l11 7z"/></svg></button><button type="button" class="full-play" data-player-toggle aria-label="Воспроизвести"><svg class="icon-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg><svg class="icon-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg></button><button type="button" aria-label="Следующий трек" data-player-next><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l11 7-11 7z"/></svg></button></div>
           <div class="full-volume"><span>ГРОМКОСТЬ</span><input id="fullVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Громкость"></div>
