@@ -725,3 +725,12 @@ html, body, body * {
 .leaderboard-item.leaderboard-user-item{grid-template-columns:38px 52px minmax(0,1fr) auto}
 .leaderboard-user-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(145deg,#8d5be8,#38245f);color:#fff;font-size:19px;font-weight:800}
 .leaderboard-user-marks{display:flex;align-items:center;gap:4px;min-height:12px}
+
+/* Compact Telegram-style verification marks beside usernames */
+.vayrona-verified{width:14px;height:14px;filter:none}
+.user-marks{gap:3px}
+.leaderboard-name-line{display:flex;align-items:center;gap:5px;min-width:0}
+.leaderboard-name-line>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leaderboard-user-marks{display:inline-flex;align-items:center;gap:3px;min-height:14px;flex:none}
+.leaderboard-user-marks .vayrona-verified{width:14px;height:14px}
+.leaderboard-user-marks .vayrona-fake{min-height:14px;padding:1px 4px;font-size:7px}
