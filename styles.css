@@ -720,3 +720,8 @@ html, body, body * {
   user-select: none !important;
   -webkit-touch-callout: none !important;
 }
+
+/* Weekly leaderboard ranks listeners, not individual tracks */
+.leaderboard-item.leaderboard-user-item{grid-template-columns:38px 52px minmax(0,1fr) auto}
+.leaderboard-user-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(145deg,#8d5be8,#38245f);color:#fff;font-size:19px;font-weight:800}
+.leaderboard-user-marks{display:flex;align-items:center;gap:4px;min-height:12px}
