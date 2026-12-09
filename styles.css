@@ -1073,3 +1073,7 @@ body::after{
 .batch-publish-form input{width:100%;min-width:0;padding:12px;border:1px solid rgba(202,169,255,.19);border-radius:11px;background:#100e16;color:#f5efff;font:500 12px Manrope,sans-serif}
 .batch-publish-form .upload-hint{line-height:1.55}
 .batch-publish-form .form-message{overflow-wrap:anywhere;line-height:1.5}
+
+/* Android batch audio picker */
+#batchTrackAudio{display:block!important;visibility:visible!important;opacity:1!important;min-height:48px;cursor:pointer;touch-action:manipulation}
+#batchTrackAudio::file-selector-button{display:inline-flex;margin-right:10px;padding:9px 12px;border:1px solid rgba(192,157,255,.35);border-radius:9px;background:#39284f;color:#f5eaff;font:700 11px Manrope,sans-serif;cursor:pointer}
