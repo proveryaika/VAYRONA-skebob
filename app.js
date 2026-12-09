@@ -498,7 +498,7 @@
     else rows.forEach(row=>container.append(renderChatMessage(row)));
     container.scrollTop=container.scrollHeight;
     const latestOwn=[...rows].reverse().find(row=>row.user_id===currentUser.id);
-    if(latestOwn){chatCooldownUntil=new Date(latestOwn.created_at).getTime()+10000;updateChatCooldown()}
+    if(latestOwn){chatCooldownUntil=new Date(latestOwn.created_at).getTime()+30000;updateChatCooldown()}
   }
   function updateChatCooldown(){
     clearTimeout(chatCooldownTimer);
@@ -512,9 +512,11 @@
     if(Date.now()<chatCooldownUntil){updateChatCooldown();return}
     if(message.length>500){toast('Максимум 500 символов.');return}
     $('chatSend').disabled=true;
-    const {error}=await client.from('chat_messages').insert({user_id:currentUser.id,username:$('sideUsername').textContent,message});
-    if(error){console.error(error);if(error.message?.includes('10 секунд')){chatCooldownUntil=Date.now()+10000;updateChatCooldown();toast('Подожди 10 секунд между сообщениями.')}else{$('chatSend').disabled=false;toast('Не удалось отправить сообщение. '+(error.message||''))}return}
-    $('chatInput').value='';chatCooldownUntil=Date.now()+10000;updateChatCooldown();await loadChat()
+    const {data,error}=await client.from('chat_messages').insert({user_id:currentUser.id,username:$('sideUsername').textContent,message}).select('id').maybeSingle();
+    if(error){console.error(error);if(error.message?.includes('30 секунд')){chatCooldownUntil=Date.now()+30000;updateChatCooldown();toast('Подожди 30 секунд между сообщениями.')}else if(error.message?.includes('временно ограничен')){await loadOwnRestriction();$('chatSend').disabled=true;toast('Аккаунт временно заблокирован.')}else{$('chatSend').disabled=false;toast('Не удалось отправить сообщение. '+(error.message||''))}return}
+    $('chatInput').value='';
+    if(!data){await loadOwnRestriction();$('chatSend').disabled=true;$('chatStatus').textContent='Ссылка запрещена · блокировка на 3 дня';toast('Ссылки запрещены. Аккаунт заблокирован на 3 дня.');return}
+    chatCooldownUntil=Date.now()+30000;updateChatCooldown();await loadChat()
   }
   client.channel('vayrona-global-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},()=>{if(currentUser?.id)loadChat()}).subscribe();
   function trackCoverUrl(track){return client.storage.from(BUCKET).getPublicUrl(track.cover_path).data.publicUrl}
