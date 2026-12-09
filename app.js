@@ -40,6 +40,7 @@
     const isAdmin=currentUser?.id===ADMIN_ID;
     setUsername(profileName||'Пользователь');
     $('publisherPanel').classList.toggle('hidden',!isAdmin);
+    if(isAdmin)loadOwnerProfileStats();
     $('authView').classList.add('hidden');
     $('sessionRestore')?.classList.add('hidden');
     $('appView').classList.remove('hidden');
@@ -386,6 +387,12 @@
   client.channel('vayrona-reports').on('postgres_changes',{event:'*',schema:'public',table:'user_reports'},()=>{if(isOwner()){loadAdminStats();if(!$('adminReportsPanel').classList.contains('hidden'))loadAdminReports()}}).subscribe();
 
   function isOwner(){return currentUser?.id===ADMIN_ID}
+  async function loadOwnerProfileStats(){
+    if(!isOwner())return;const value=$('profileRegisteredCount');if(!value)return;value.textContent='…';
+    const {data,error}=await client.rpc('admin_dashboard_stats');
+    if(error){console.error('Profile stats:',error);value.textContent='—';return}
+    value.textContent=Number(data?.users_total||0).toLocaleString('ru-RU');
+  }
   async function loadAdminStats(){
     if(!isOwner())return;const grid=$('adminStatsGrid');grid.innerHTML='<p class="empty-note">Загружаем статистику…</p>';
     const {data,error}=await client.rpc('admin_dashboard_stats');if(error){console.error(error);grid.innerHTML='<p class="empty-note">Не удалось загрузить статистику.</p>';return}
@@ -574,7 +581,9 @@
   }
   function showAdminPanel(name){
     if(!isOwner())return;const names=['stats','tracks','users','announcements','reports','support'];names.forEach(key=>{const panel=$( 'admin'+key[0].toUpperCase()+key.slice(1)+'Panel');if(panel)panel.classList.toggle('hidden',key!==name)});
-    document.querySelectorAll('[data-admin-panel]').forEach(btn=>btn.classList.toggle('active',btn.dataset.adminPanel===name));
+    $('refreshProfileStats').addEventListener('click',loadOwnerProfileStats);
+  client.channel('profile-registration-count').on('postgres_changes',{event:'*',schema:'public',table:'user_profiles'},()=>{if(isOwner())loadOwnerProfileStats()}).subscribe();
+  document.querySelectorAll('[data-admin-panel]').forEach(btn=>btn.classList.toggle('active',btn.dataset.adminPanel===name));
     if(name==='stats')loadAdminStats();if(name==='tracks')loadAdminTracks();if(name==='users')loadAdminUsers();if(name==='announcements')loadAdminAnnouncements();if(name==='reports')loadAdminReports();if(name==='support')loadAdminSupportRequests()
   }
 
