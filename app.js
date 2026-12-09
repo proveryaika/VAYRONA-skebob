@@ -337,11 +337,16 @@
     if(error){
       console.error('Chat refresh failed:',error);
       const container=$('chatMessages');
-      if(!container.querySelector('.chat-message')){const note=document.createElement('p');note.className='chat-placeholder';note.textContent='Не удалось подключиться к чату. Попробуй обновить позже.';container.replaceChildren(note)}
-      else toast('Не удалось обновить чат. Уже загруженные сообщения оставлены на экране.');
+      if(!container.querySelector('.chat-message')){
+        const cached=readLocalCache('chat-messages-v1');
+        if(Array.isArray(cached)&&cached.length){container.replaceChildren(...cached.map(renderChatMessage));container.scrollTop=container.scrollHeight;toast('Нет связи. Показана последняя сохранённая копия чата.')}
+        else{const note=document.createElement('p');note.className='chat-placeholder';note.textContent='Не удалось подключиться к чату. Попробуй обновить позже.';container.replaceChildren(note)}
+      }else toast('Не удалось обновить чат. Уже загруженные сообщения оставлены на экране.');
       return;
     }
-    const rows=(data||[]).reverse(),container=$('chatMessages');container.replaceChildren();
+    const rows=(data||[]).reverse(),container=$('chatMessages');
+    writeLocalCache('chat-messages-v1',rows);
+    container.replaceChildren();
     if(!rows.length){const empty=document.createElement('p');empty.className='chat-placeholder';empty.textContent='Здесь пока тихо. Напиши первое сообщение!';container.append(empty)}
     else rows.forEach(row=>container.append(renderChatMessage(row)));
     container.scrollTop=container.scrollHeight;
