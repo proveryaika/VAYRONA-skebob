@@ -1,0 +1,8 @@
+{
+  "appId": "com.vayrona.music",
+  "appName": "VAYRONA MUSIC",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
