@@ -6,7 +6,7 @@
   const ADMIN_ID = 'bd475096-b6ee-43e0-ba4e-cf8167f2ccee';
   const BUCKET = 'vayrona-music';
   const PROPOSALS_BUCKET = 'track-proposals';
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage,storageKey:'sb-prymfqmgptdmzbqwxhov-auth-token'}});
   const $ = id => document.getElementById(id);
   let isRegister = true, toastTimer, currentUser = null, tracks = [], currentTrackId = null, favorites = new Set(), waveMode = false, waveQueue = [], chatCooldownUntil = 0, chatCooldownTimer = null, userBadges = new Map(), listenSession = null;
   const audio = $('audioPlayer');
@@ -352,6 +352,27 @@
   document.querySelectorAll('[data-admin-panel]').forEach(button=>button.addEventListener('click',()=>showAdminPanel(button.dataset.adminPanel)));
   $('refreshAdminStats').addEventListener('click',loadAdminStats);$('refreshAdminTracks').addEventListener('click',loadAdminTracks);$('refreshAdminUsers').addEventListener('click',loadAdminUsers);$('refreshAnnouncements').addEventListener('click',loadAdminAnnouncements);$('refreshAdminReports').addEventListener('click',loadAdminReports);$('announcementForm').addEventListener('submit',publishAnnouncement);
   $('searchInput').addEventListener('input',()=>filterTracks($('searchInput').value));$('chatForm').addEventListener('submit',sendChatMessage);
-  client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&!$('appView').classList.contains('hidden')){$('appView').classList.add('hidden');$('authView').classList.remove('hidden');currentUser=null}});
-  client.auth.getSession().then(({data,error})=>{if(!error&&data.session)enterApp()});
+  client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&!$('appView').classList.contains('hidden')){$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('sessionRestore')?.classList.add('hidden');currentUser=null}});
+  async function restoreSavedSession(){
+    const restore=$('sessionRestore');
+    $('authView').classList.add('hidden');
+    $('appView').classList.add('hidden');
+    restore?.classList.remove('hidden');
+    try{
+      const {data,error}=await client.auth.getSession();
+      if(error)throw error;
+      if(data?.session){
+        await enterApp();
+      }else{
+        restore?.classList.add('hidden');
+        $('authView').classList.remove('hidden');
+      }
+    }catch(error){
+      console.error('Session restore error:',error);
+      restore?.classList.add('hidden');
+      $('authView').classList.remove('hidden');
+      showMessage('Не удалось восстановить вход. Проверь интернет и войди ещё раз.');
+    }
+  }
+  restoreSavedSession();
 })();
