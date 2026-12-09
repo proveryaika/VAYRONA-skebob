@@ -152,7 +152,35 @@
     const list=$('playlistTrackList');if(!list)return;list.replaceChildren();
     if(!userPlaylist){const empty=document.createElement('p');empty.className='empty-note';empty.textContent='Создай плейлист во вкладке «Коллекция».';list.append(empty);return}
     if(!playlistTracks.length){const empty=document.createElement('div');empty.className='empty-collection playlist-empty-state';empty.innerHTML='<div class="empty-icon">♫</div><h2>Плейлист пока пуст</h2><p>Открой любую песню и нажми «Добавить в плейлист».</p>';list.append(empty);return}
-    playlistTracks.forEach(track=>{const card=createTrackCard(track);const remove=document.createElement('button');remove.type='button';remove.className='playlist-remove-track';remove.dataset.removePlaylistTrack=track.id;remove.textContent='Убрать';card.append(remove);list.append(card)});
+    playlistTracks.forEach((track,index)=>{const card=createTrackCard(track);card.classList.add('playlist-track-row');card.dataset.playlistTrackId=track.id;const order=document.createElement('span');order.className='playlist-track-order';order.textContent=String(index+1).padStart(2,'0');const handle=document.createElement('button');handle.type='button';handle.className='playlist-drag-handle';handle.setAttribute('aria-label','Перетащить песню '+track.title);handle.title='Зажми и перетащи, чтобы изменить порядок';handle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h.01M16 5h.01M8 12h.01M16 12h.01M8 19h.01M16 19h.01"/></svg>';const remove=document.createElement('button');remove.type='button';remove.className='playlist-remove-track';remove.dataset.removePlaylistTrack=track.id;remove.textContent='Убрать';card.prepend(handle,order);card.append(remove);list.append(card)});
+  }
+  let playlistDragCard=null, playlistDragMoved=false;
+  const playlistList=$('playlistTrackList');
+  if(playlistList){
+    playlistList.addEventListener('pointerdown',event=>{
+      const handle=event.target.closest('.playlist-drag-handle');if(!handle)return;
+      const card=handle.closest('[data-playlist-track-id]');if(!card)return;
+      playlistDragCard=card;playlistDragMoved=false;card.classList.add('is-dragging');event.preventDefault();
+    });
+    document.addEventListener('pointermove',event=>{
+      if(!playlistDragCard)return;
+      const over=document.elementFromPoint(event.clientX,event.clientY)?.closest('#playlistTrackList [data-playlist-track-id]');
+      if(!over||over===playlistDragCard)return;
+      const rect=over.getBoundingClientRect();const before=event.clientY<rect.top+rect.height/2;
+      playlistList.insertBefore(playlistDragCard,before?over:over.nextSibling);playlistDragMoved=true;
+      [...playlistList.querySelectorAll('[data-playlist-track-id]')].forEach((node,index)=>{const number=node.querySelector('.playlist-track-order');if(number)number.textContent=String(index+1).padStart(2,'0')});
+    },{passive:true});
+    document.addEventListener('pointerup',async()=>{
+      if(!playlistDragCard)return;playlistDragCard.classList.remove('is-dragging');playlistDragCard=null;
+      if(!playlistDragMoved)return;
+      const ids=[...playlistList.querySelectorAll('[data-playlist-track-id]')].map(node=>node.dataset.playlistTrackId);
+      const byId=new Map(playlistTracks.map(track=>[track.id,track]));playlistTracks=ids.map(id=>byId.get(id)).filter(Boolean);
+      const updates=await Promise.all(ids.map((id,position)=>client.from('user_playlist_tracks').update({position}).eq('playlist_id',userPlaylist.id).eq('track_id',id)));
+      const failed=updates.some(result=>result.error);
+      if(failed){console.error('Playlist reorder failed:',updates.filter(x=>x.error));toast('Не удалось сохранить порядок.');await loadPlaylist();return}
+      toast('Порядок песен сохранён.');
+    });
+    document.addEventListener('pointercancel',()=>{if(playlistDragCard){playlistDragCard.classList.remove('is-dragging');playlistDragCard=null;loadPlaylist()}});
   }
   async function loadPlaylist(){
     if(!currentUser?.id){userPlaylist=null;playlistTracks=[];renderPlaylistSidebar();renderPlaylistDetail();return}
@@ -160,7 +188,7 @@
     if(error){console.error('Playlist load failed:',error);toast('Не удалось обновить плейлист.');return}
     userPlaylist=data||null;playlistTracks=[];
     if(userPlaylist){
-      const result=await client.from('user_playlist_tracks').select('track_id,added_at,track:music_tracks(id,title,artist,cover_path,audio_path,created_at)').eq('playlist_id',userPlaylist.id).order('added_at',{ascending:false});
+      const result=await client.from('user_playlist_tracks').select('track_id,position,added_at,track:music_tracks(id,title,artist,cover_path,audio_path,created_at)').eq('playlist_id',userPlaylist.id).order('position',{ascending:true}).order('added_at',{ascending:true});
       if(result.error){console.error('Playlist tracks load failed:',result.error);toast('Не удалось загрузить песни плейлиста.')}
       else playlistTracks=(result.data||[]).map(row=>row.track).filter(Boolean);
     }
@@ -203,7 +231,7 @@
     if(!currentUser?.id)return toast('Войди в аккаунт, чтобы сохранять песни.');
     if(!currentTrackId)return toast('Сначала включи песню.');
     if(!userPlaylist){toast('Сначала создай плейлист во вкладке «Коллекция».');showPage('collection');$('playlistNameInput')?.focus();return}
-    const {error}=await client.from('user_playlist_tracks').insert({playlist_id:userPlaylist.id,track_id:currentTrackId});
+    const {error}=await client.from('user_playlist_tracks').insert({playlist_id:userPlaylist.id,track_id:currentTrackId,position:playlistTracks.length});
     if(error){if(error.code==='23505'){toast('Эта песня уже есть в плейлисте.');return}console.error(error);toast('Не удалось добавить песню.');return}
     await loadPlaylist();toast('Песня добавлена в «'+userPlaylist.name+'».');
   }
