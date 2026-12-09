@@ -30,7 +30,25 @@
   function refreshOwnMarks(){fillUserMarks($('sideMarks'),$('sideUsername').textContent);fillUserMarks($('topMarks'),$('topUsername').textContent);fillUserMarks($('profileMarks'),$('profileUsername').textContent)}
   async function loadUserBadges(){const {data,error}=await client.from('user_badges').select('username,username_normalized,badge_color,fake_mark');if(error){console.error('Badge list error:',error);return}userBadges=new Map((data||[]).map(row=>[row.username_normalized,row]));refreshOwnMarks()}
   function setUsername(name){const username=name||'Пользователь';$('sideUsername').textContent=username;$('topUsername').textContent=username;$('profileUsername').textContent=username;['sideAvatar','topAvatar','profileAvatar'].forEach(id=>$(id).textContent=username.slice(0,1).toUpperCase());refreshOwnMarks()}
-  async function enterApp(fallbackName){const {data}=await client.auth.getUser();currentUser=data?.user||null;let profileName=currentUser?.user_metadata?.username||fallbackName||'';if(currentUser?.id){const profile=await client.from('user_profiles').select('username,username_normalized').eq('id',currentUser.id).maybeSingle();if(profile.data?.username)profileName=profile.data.username;}setUsername(profileName||'Пользователь');const isAdmin=currentUser?.id===ADMIN_ID;$('publisherPanel').classList.toggle('hidden',!isAdmin);$('authView').classList.add('hidden');$('appView').classList.remove('hidden');showPage('home');await loadUserBadges();await Promise.all([loadTracks(),loadFavorites(),loadChat(),loadLeaderboard(),loadAnnouncements(),loadOwnRestriction()])}
+  async function enterApp(fallbackName,sessionUser){
+    if(sessionUser)currentUser=sessionUser;
+    else{const result=await client.auth.getUser();currentUser=result.data?.user||null;}
+    let profileName=currentUser?.user_metadata?.username||fallbackName||'';
+    const isAdmin=currentUser?.id===ADMIN_ID;
+    setUsername(profileName||'Пользователь');
+    $('publisherPanel').classList.toggle('hidden',!isAdmin);
+    $('authView').classList.add('hidden');
+    $('sessionRestore')?.classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    showPage('home');
+    if(currentUser?.id){
+      client.from('user_profiles').select('username,username_normalized').eq('id',currentUser.id).maybeSingle()
+        .then(({data})=>{if(data?.username)setUsername(data.username)})
+        .catch(error=>console.warn('Profile refresh:',error));
+    }
+    await loadUserBadges();
+    await Promise.all([loadTracks(),loadFavorites(),loadChat(),loadLeaderboard(),loadAnnouncements(),loadOwnRestriction()]);
+  }
   function showPage(page){['home','search','chat','collection','profile','leaderboard','suggest','suggestions'].forEach(name=>$(name+'Page').classList.toggle('hidden',name!==page));document.querySelectorAll('.nav-link[data-tab],.mobile-link[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===page));const labels={home:'ГЛАВНАЯ',search:'ПОИСК',chat:'ОБЩИЙ ЧАТ',collection:'МОЯ КОЛЛЕКЦИЯ',profile:'ПРОФИЛЬ',leaderboard:'ЛИДЕРБОРД',suggest:'ПРЕДЛОЖИТЬ ТРЕК',suggestions:'ПРЕДЛОЖЕНИЯ'};$('crumbPage').textContent=labels[page]||'VAYRONA';$('appView').classList.toggle('on-home',page==='home');window.scrollTo({top:0,behavior:'smooth'})}
   async function signOut(){audio.pause();audio.removeAttribute('src');$('playerBar').classList.remove('is-visible');$('fullPlayer').classList.remove('is-open','has-track');await client.auth.signOut();currentUser=null;favorites.clear();waveQueue=[];waveMode=false;$('waveButton').classList.remove('active');$('waveButton').setAttribute('aria-pressed','false');$('waveCaption').textContent='Музыка под твой вкус';$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('password').value='';showMessage('Ты вышел из аккаунта.',true)}
   function formatTime(seconds){if(!Number.isFinite(seconds))return '--:--';return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')}
@@ -359,10 +377,10 @@
     $('appView').classList.add('hidden');
     restore?.classList.remove('hidden');
     try{
-      const {data,error}=await client.auth.getSession();
+      const {data,error}=await Promise.race([client.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Восстановление сессии заняло слишком много времени')),10000))]);
       if(error)throw error;
       if(data?.session){
-        await enterApp();
+        await enterApp(undefined,data.session.user);
       }else{
         restore?.classList.add('hidden');
         $('authView').classList.remove('hidden');
