@@ -1065,3 +1065,11 @@ body::after{
  .playlist-track-grid .playlist-remove-track{min-height:28px;padding:0 7px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.playlist-track-grid .track-card{transition:none}}
+
+/* Owner batch music publishing */
+.batch-publish-open{width:100%;margin:10px 0 0;justify-content:center}
+.batch-publish-form{display:grid;gap:9px;margin-top:12px;padding:16px;border:1px solid rgba(202,169,255,.2);border-radius:17px;background:radial-gradient(ellipse at 0 0,rgba(165,112,235,.16),transparent 62%),linear-gradient(135deg,#25202f,#17151f)}
+.batch-publish-form label{margin-top:5px;color:#d7c6ec;font-size:10px;font-weight:800}
+.batch-publish-form input{width:100%;min-width:0;padding:12px;border:1px solid rgba(202,169,255,.19);border-radius:11px;background:#100e16;color:#f5efff;font:500 12px Manrope,sans-serif}
+.batch-publish-form .upload-hint{line-height:1.55}
+.batch-publish-form .form-message{overflow-wrap:anywhere;line-height:1.5}
