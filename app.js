@@ -72,15 +72,23 @@
   async function loadLeaderboard(){
     const list=$('leaderboardList');if(!list)return;
     const weekStart=getWeekStart();
-    const {data,error}=await client.from('weekly_track_plays').select('track_id,play_count').eq('week_start',weekStart).order('play_count',{ascending:false}).limit(10);
+    const {data,error}=await client.rpc('get_weekly_user_leaderboard');
     if(error){console.error(error);list.innerHTML='<p class="empty-note">Не удалось загрузить лидерборд.</p>';return}
-    const ids=(data||[]).map(row=>row.track_id);if(!ids.length){list.innerHTML='<p class="empty-note">На этой неделе прослушиваний пока нет. Стань первым!</p>';return}
-    const {data:items,error:trackError}=await client.from('music_tracks').select('id,title,artist,cover_path,audio_path').in('id',ids).eq('published',true);
-    if(trackError){console.error(trackError);return}
-    const byId=new Map((items||[]).map(item=>[item.id,item]));list.replaceChildren();
+    list.replaceChildren();
     const weekEnd=new Date(weekStart+'T00:00:00Z');weekEnd.setUTCDate(weekEnd.getUTCDate()+6);
     const heading=document.createElement('p');heading.className='leaderboard-period';heading.textContent='Неделя '+new Date(weekStart+'T00:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'})+' — '+weekEnd.toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'});list.append(heading);
-    (data||[]).forEach((row,index)=>{const track=byId.get(row.track_id);if(!track)return;const item=document.createElement('article');item.className='leaderboard-item';const rank=document.createElement('b');rank.className='leaderboard-rank';rank.textContent=String(index+1).padStart(2,'0');const cover=document.createElement('img');cover.src=trackCoverUrl(track);cover.alt='';const copy=document.createElement('div');copy.className='leaderboard-copy';const title=document.createElement('b');title.textContent=track.title;const artist=document.createElement('small');addArtistBadge(artist,track.artist||'VAYRONA');copy.append(title,artist);const count=document.createElement('span');count.className='leaderboard-count';count.textContent=Number(row.play_count).toLocaleString('ru-RU')+' прослуш.';item.append(rank,cover,copy,count);list.append(item)})
+    if(!data?.length){const empty=document.createElement('p');empty.className='empty-note';empty.textContent='На этой неделе прослушиваний пока нет. Стань первым!';list.append(empty);return}
+    data.forEach((row,index)=>{
+      const item=document.createElement('article');item.className='leaderboard-item leaderboard-user-item';
+      const rank=document.createElement('b');rank.className='leaderboard-rank';rank.textContent=String(index+1).padStart(2,'0');
+      const avatar=document.createElement('span');avatar.className='leaderboard-user-avatar';avatar.textContent=String(row.username||'П').slice(0,1).toUpperCase();
+      const copy=document.createElement('div');copy.className='leaderboard-copy';
+      const name=document.createElement('b');name.textContent=row.username||'Пользователь';
+      const marks=document.createElement('small');marks.className='leaderboard-user-marks';fillUserMarks(marks,row.username);
+      copy.append(name,marks);
+      const count=document.createElement('span');count.className='leaderboard-count';count.textContent=Number(row.play_count).toLocaleString('ru-RU')+' прослушиваний';
+      item.append(rank,avatar,copy,count);list.append(item);
+    });
   }
   async function submitSuggestion(event){
     event.preventDefault();if(!currentUser?.id){toast('Войди в аккаунт, чтобы предложить трек.');return}
