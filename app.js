@@ -11,6 +11,8 @@
   let isRegister = true, toastTimer, currentUser = null, tracks = [], currentTrackId = null, favorites = new Set(), waveMode = false, waveQueue = [], chatCooldownUntil = 0, chatCooldownTimer = null, userBadges = new Map(), listenSession = null;
   const audio = $('audioPlayer');
 
+  function readLocalCache(key){try{const raw=localStorage.getItem('vayrona:'+key);return raw?JSON.parse(raw):null}catch(error){console.warn('Local cache read failed:',error);return null}}
+  function writeLocalCache(key,value){try{localStorage.setItem('vayrona:'+key,JSON.stringify(value))}catch(error){console.warn('Local cache write failed:',error)}}
   function toast(message){const node=$('toast');node.textContent=message;node.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('show'),2800)}
   function showMessage(message,success=false){$('authMessage').textContent=message;$('authMessage').classList.toggle('success',success)}
   function setLoading(loading){$('authSubmit').disabled=loading;$('authSubmit').innerHTML=loading?'Подожди...':(isRegister?'Создать аккаунт <span>↗</span>':'Войти <span>↗</span>')}
@@ -72,19 +74,44 @@
   async function loadFavorites(){
     if(!currentUser?.id){favorites=new Set();renderTracks();return}
     const {data,error}=await client.from('user_favorites').select('track_id').eq('user_id',currentUser.id);
-    if(error){console.error(error);toast('Не удалось загрузить избранное.');return}
-    favorites=new Set((data||[]).map(row=>row.track_id));renderTracks()
+    if(error){
+      console.error('Favorites refresh failed:',error);
+      const cached=readLocalCache('favorites-'+currentUser.id);
+      if(Array.isArray(cached)){favorites=new Set(cached);renderTracks();toast('Избранное восстановлено из локальной копии.')}
+      else toast('Не удалось обновить избранное. Серверные данные не изменены.');
+      return;
+    }
+    favorites=new Set((data||[]).map(row=>row.track_id));
+    writeLocalCache('favorites-'+currentUser.id,[...favorites]);
+    renderTracks()
   }
   async function toggleFavorite(id){
     if(!currentUser?.id){toast('Войди в аккаунт, чтобы сохранять песни.');return}
     const wasLiked=favorites.has(id);if(wasLiked)favorites.delete(id);else favorites.add(id);renderTracks();
     const result=wasLiked?await client.from('user_favorites').delete().eq('user_id',currentUser.id).eq('track_id',id):await client.from('user_favorites').insert({user_id:currentUser.id,track_id:id});
-    if(result.error){if(wasLiked)favorites.add(id);else favorites.delete(id);renderTracks();console.error(result.error);toast('Не удалось изменить избранное.');return}
+    if(result.error){if(wasLiked)favorites.add(id);else favorites.delete(id);renderTracks();console.error(result.error);toast('Не удалось изменить избранное. Изменение не сохранено.');return}
+    writeLocalCache('favorites-'+currentUser.id,[...favorites]);
     toast(wasLiked?'Убрано из избранного':'Добавлено в избранное')
   }
   function getMonthStart(){const now=new Date();return new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1)).toISOString().slice(0,10)}
   function getMonthlyLabel(){return new Date(getMonthStart()+'T00:00:00Z').toLocaleDateString('ru-RU',{month:'long',timeZone:'UTC'})}
-  async function loadTracks(){const {data,error}=await client.from('music_tracks').select('id,title,artist,cover_path,audio_path,created_at').eq('published',true).order('created_at',{ascending:false});if(error){console.error(error);toast('Не удалось загрузить каталог музыки.');return}const monthStart=getMonthStart();const {data:counts,error:countError}=await client.from('monthly_track_plays').select('track_id,play_count').eq('month_start',monthStart);if(countError)console.warn('Monthly play counts unavailable:',countError);const countMap=new Map((counts||[]).map(row=>[row.track_id,Number(row.play_count)||0]));tracks=(data||[]).map(track=>({...track,monthly_play_count:countMap.get(track.id)||0}));renderTracks()}
+  async function loadTracks(){
+    const {data,error}=await client.from('music_tracks').select('id,title,artist,cover_path,audio_path,created_at').eq('published',true).order('created_at',{ascending:false});
+    if(error){
+      console.error('Catalog refresh failed:',error);
+      const cached=readLocalCache('published-catalog-v1');
+      if(Array.isArray(cached)&&cached.length){tracks=cached;renderTracks();toast('Нет связи с сервером. Показан последний сохранённый каталог.')}
+      else toast('Не удалось обновить каталог. Данные на сервере не удалены.');
+      return;
+    }
+    const monthStart=getMonthStart();
+    const {data:counts,error:countError}=await client.from('monthly_track_plays').select('track_id,play_count').eq('month_start',monthStart);
+    if(countError)console.warn('Monthly play counts unavailable:',countError);
+    const countMap=new Map((counts||[]).map(row=>[row.track_id,Number(row.play_count)||0]));
+    tracks=(data||[]).map(track=>({...track,monthly_play_count:countMap.get(track.id)||0}));
+    writeLocalCache('published-catalog-v1',tracks);
+    renderTracks();
+  }
 
   function getWeekStart(){const now=new Date();const day=(now.getUTCDay()+6)%7;now.setUTCDate(now.getUTCDate()-day);now.setUTCHours(0,0,0,0);return now.toISOString().slice(0,10)}
   async function loadLeaderboard(){
@@ -307,7 +334,13 @@
   async function loadChat(){
     if(!currentUser?.id)return;
     const {data,error}=await client.from('chat_messages').select('id,user_id,username,message,created_at').order('created_at',{ascending:false}).limit(100);
-    if(error){console.error(error);$('chatMessages').innerHTML='<p class="chat-placeholder">Не удалось загрузить чат. Попробуй обновить страницу.</p>';return}
+    if(error){
+      console.error('Chat refresh failed:',error);
+      const container=$('chatMessages');
+      if(!container.querySelector('.chat-message')){const note=document.createElement('p');note.className='chat-placeholder';note.textContent='Не удалось подключиться к чату. Попробуй обновить позже.';container.replaceChildren(note)}
+      else toast('Не удалось обновить чат. Уже загруженные сообщения оставлены на экране.');
+      return;
+    }
     const rows=(data||[]).reverse(),container=$('chatMessages');container.replaceChildren();
     if(!rows.length){const empty=document.createElement('p');empty.className='chat-placeholder';empty.textContent='Здесь пока тихо. Напиши первое сообщение!';container.append(empty)}
     else rows.forEach(row=>container.append(renderChatMessage(row)));
