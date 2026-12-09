@@ -905,3 +905,53 @@ html, body, body * {
 @media(prefers-reduced-motion:reduce){
   .track-card,.collection-tile,.leaderboard-item,.primary-btn,.track-play{transition:none!important}
 }
+
+
+/* VAYRONA winter atmosphere: animated snowfall on every screen */
+body::before,body::after{
+  content:"";position:fixed;inset:-110% -8% -10%;z-index:9998;
+  pointer-events:none;opacity:.44;
+  background-image:
+    radial-gradient(2px 2px at 24px 36px,rgba(255,255,255,.92) 98%,transparent),
+    radial-gradient(1.5px 1.5px at 116px 84px,rgba(220,232,255,.9) 98%,transparent),
+    radial-gradient(2.5px 2.5px at 205px 152px,rgba(255,255,255,.8) 98%,transparent),
+    radial-gradient(1.5px 1.5px at 70px 230px,rgba(220,232,255,.86) 98%,transparent),
+    radial-gradient(2px 2px at 252px 45px,rgba(255,255,255,.8) 98%,transparent);
+  background-size:280px 300px;
+  animation:vayrona-snow-fall 20s linear infinite;
+}
+body::after{
+  opacity:.25;filter:blur(.35px);
+  background-size:390px 420px;
+  background-position:80px 120px;
+  animation:vayrona-snow-fall 32s linear infinite;
+}
+@keyframes vayrona-snow-fall{
+  0%{transform:translate3d(0,-8%,0)}
+  100%{transform:translate3d(5%,78%,0)}
+}
+/* Richer layered card backgrounds */
+.track-card,.collection-tile,.leaderboard-item,.profile-card,
+.publisher-panel,.owner-console,.suggestion-review-card,
+.suggestion-form,.admin-stat-card,.admin-user-row,.admin-track-row,
+.admin-announcement-row{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(180,137,255,.17),transparent 48%),
+    radial-gradient(ellipse at 100% 100%,rgba(93,126,185,.09),transparent 48%),
+    linear-gradient(140deg,rgba(43,34,57,.98),rgba(19,18,27,.99)) !important;
+  border-color:rgba(207,177,255,.17);
+}
+.track-card,.collection-tile,.leaderboard-item,.suggestion-review-card{
+  box-shadow:0 12px 30px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.035);
+}
+.track-card:hover,.collection-tile:hover,.leaderboard-item:hover{
+  border-color:rgba(204,169,255,.43);
+  box-shadow:0 16px 38px rgba(0,0,0,.32),0 0 24px rgba(163,120,225,.09),inset 0 1px rgba(255,255,255,.05);
+}
+.profile-card{
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(184,135,255,.28),transparent 55%),
+    radial-gradient(ellipse at 100% 100%,rgba(95,124,184,.15),transparent 52%),
+    linear-gradient(135deg,#2b2039,#17151f 78%) !important;
+}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important}}
