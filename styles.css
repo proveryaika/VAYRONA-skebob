@@ -1077,3 +1077,16 @@ body::after{
 /* Android batch audio picker */
 #batchTrackAudio{display:block!important;visibility:visible!important;opacity:1!important;min-height:48px;cursor:pointer;touch-action:manipulation}
 #batchTrackAudio::file-selector-button{display:inline-flex;margin-right:10px;padding:9px 12px;border:1px solid rgba(192,157,255,.35);border-radius:9px;background:#39284f;color:#f5eaff;font:700 11px Manrope,sans-serif;cursor:pointer}
+
+
+/* Owner profile community registration counter */
+.profile-community-stats{display:flex;align-items:center;gap:14px;margin:18px 0 20px;padding:17px;border:1px solid rgba(184,139,255,.25);border-radius:18px;background:radial-gradient(ellipse at 10% 0%,rgba(145,82,220,.25),transparent 58%),linear-gradient(135deg,rgba(34,24,49,.98),rgba(15,13,22,.98));box-shadow:0 12px 32px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.05)}
+.profile-community-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:rgba(160,105,240,.16);border:1px solid rgba(192,157,255,.24)}
+.profile-community-icon svg{width:23px;height:23px;fill:none;stroke:#d8baff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.profile-community-copy{display:grid;gap:3px;min-width:0;flex:1}
+.profile-community-copy span{font-size:9px;letter-spacing:1.15px;font-weight:800;color:#bda0e8}
+.profile-community-copy strong{font-size:27px;line-height:1.1;font-weight:800;color:#fff}
+.profile-community-copy small{font-size:11px;color:#a69ab5}
+#refreshProfileStats{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid rgba(192,157,255,.2);border-radius:11px;background:rgba(255,255,255,.05);color:#e5d4ff;cursor:pointer}
+#refreshProfileStats svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#refreshProfileStats:active{transform:scale(.94)}
