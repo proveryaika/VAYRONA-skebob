@@ -491,9 +491,9 @@
   }
   async function publishPremiere(event){
     event.preventDefault();if(!isOwner()){toast('Нет доступа к премьерам.');return}
-    const title=$('premiereTitle').value.trim(),cover=$('premiereCover').files[0],audioFile=$('premiereAudio').files[0],releaseAt=new Date($('premiereDate').value);
+    const title=$('premiereTitle').value.trim(),artist=$('premiereArtist').value.trim(),cover=$('premiereCover').files[0],audioFile=$('premiereAudio').files[0],releaseAt=new Date($('premiereDate').value);
     const status=$('premiereMessage');status.textContent='';status.classList.remove('success');
-    if(!title||!cover||!audioFile||!Number.isFinite(releaseAt.getTime())){status.textContent='Заполни все поля.';return}
+    if(!title||!artist||artist.length>80||!cover||!audioFile||!Number.isFinite(releaseAt.getTime())){status.textContent='Укажи название, автора (до 80 символов), обложку, MP3 и дату.';return}
     if(releaseAt.getTime()<Date.now()+60000){status.textContent='Выбери время минимум через минуту.';return}
     if(!/\.mp3$/i.test(audioFile.name)||audioFile.size>20*1024*1024||cover.size>5*1024*1024){status.textContent='Нужен MP3 до 20 МБ и обложка до 5 МБ.';return}
     $('premiereSubmit').disabled=true;status.textContent='Загружаем файлы…';
@@ -503,7 +503,7 @@
     if(coverUpload.error){status.textContent='Не удалось загрузить обложку: '+coverUpload.error.message;$('premiereSubmit').disabled=false;return}
     const audioUpload=await storage.upload(audioPath,audioFile,{upsert:false,contentType:'audio/mpeg'});
     if(audioUpload.error){await storage.remove([coverPath]);status.textContent='Не удалось загрузить MP3: '+audioUpload.error.message;$('premiereSubmit').disabled=false;return}
-    const {error}=await client.from('music_premieres').insert({title,artist:'VAYRONA',cover_path:coverPath,audio_path:audioPath,release_at:releaseAt.toISOString(),created_by:currentUser.id});
+    const {error}=await client.from('music_premieres').insert({title,artist,cover_path:coverPath,audio_path:audioPath,release_at:releaseAt.toISOString(),created_by:currentUser.id});
     if(error){await storage.remove([coverPath,audioPath]);status.textContent='Не удалось создать премьеру: '+error.message;$('premiereSubmit').disabled=false;return}
     $('premiereForm').reset();status.textContent='Премьера запланирована и появится на главной у всех.';status.classList.add('success');$('premiereSubmit').disabled=false;
     await loadPremieres();toast('Премьера запланирована!');
