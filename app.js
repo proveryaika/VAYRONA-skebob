@@ -40,6 +40,7 @@
     const isAdmin=currentUser?.id===ADMIN_ID;
     setUsername(profileName||'Пользователь');
     $('publisherPanel').classList.toggle('hidden',!isAdmin);
+    $('signOut').classList.toggle('hidden',!isAdmin);
     if(isAdmin)loadOwnerProfileStats();
     $('authView').classList.add('hidden');
     $('sessionRestore')?.classList.add('hidden');
