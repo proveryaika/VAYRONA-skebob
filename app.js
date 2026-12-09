@@ -696,7 +696,17 @@
     let published=0,failed=[];
     const coverExt=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[cover.type];
     for(let i=0;i<files.length;i++){
-      const file=files[i],title=file.name.replace(/\.mp3$/i,'').replace(/[_-]+/g,' ').trim()||'Без названия';
+      const file=files[i];
+      const rawTitle=file.name.replace(/\.mp3$/i,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim();
+      const artistLower=artist.toLocaleLowerCase();
+      const titleLower=rawTitle.toLocaleLowerCase();
+      let cleanTitle=rawTitle;
+      if(titleLower.startsWith(artistLower)&&/^[\s\-–—|:.,]/.test(rawTitle.slice(artist.length))){
+        cleanTitle=rawTitle.slice(artist.length).replace(/^[\s\-–—|:.,]+/,'').trim();
+      }else if(titleLower.endsWith(artistLower)&&/[\s\-–—|:.,]$/.test(rawTitle.slice(0,-artist.length))){
+        cleanTitle=rawTitle.slice(0,-artist.length).replace(/[\s\-–—|:.,]+$/,'').trim();
+      }
+      const title=cleanTitle||rawTitle||'Без названия';
       const id=crypto.randomUUID(),coverPath='covers/'+id+'-batch.'+coverExt,audioPath='audio/'+id+'.mp3';
       status.textContent='Публикация '+(i+1)+' из '+files.length+': '+title;
       try{
